@@ -64,7 +64,12 @@ public class FinanzenService
     {
         try (DatabaseTransaction tr = new DatabaseTransaction())
         {
-            boolean erfolgreich = kontenUmbuchen(transaktion, betrag, quellKonto, zielKonto, tr.getConnection());
+            Connection con = tr.getConnection();
+
+            boolean transaktionErfolgreich = transaktionService.erstelle(transaktion, con);
+            if (!transaktionErfolgreich) return false;
+
+            boolean erfolgreich = kontenUmbuchen(transaktion, betrag, quellKonto, zielKonto, con);
             if (!erfolgreich) return false;
 
             tr.commit();
@@ -89,7 +94,12 @@ public class FinanzenService
     {
         try (DatabaseTransaction tr = new DatabaseTransaction())
         {
-            boolean erfolgreich = budgetsUmbuchen(transaktion, betrag, quellBudget, zielBudget, tr.getConnection());
+            Connection con = tr.getConnection();
+            
+            boolean transaktionErfolgreich = transaktionService.erstelle(transaktion, con);
+            if (!transaktionErfolgreich) return false;
+
+            boolean erfolgreich = budgetsUmbuchen(transaktion, betrag, quellBudget, zielBudget, con);
             if (!erfolgreich) return false;
 
             tr.commit();
