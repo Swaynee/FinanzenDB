@@ -114,13 +114,13 @@ public class FinanzenService
         List<TransaktionWiederkehrend> alleGueltigen = transaktionWiederkehrendService.getAlleGueltige();
         boolean erfolgreich;
         
-        try (DatabaseTransaction tr = new DatabaseTransaction()) 
+        for (TransaktionWiederkehrend transaktionWiederkehrend : alleGueltigen) 
         {
-            Connection con = tr.getConnection();
-
-            for (TransaktionWiederkehrend transaktionWiederkehrend : alleGueltigen) 
+            try (DatabaseTransaction tr = new DatabaseTransaction()) 
             {
-                Transaktion transaktion = mapAufTransaktion(transaktionWiederkehrend);
+                Connection con = tr.getConnection();
+
+                Transaktion transaktion = mapToTransaktion(transaktionWiederkehrend);
                 erfolgreich = transaktionService.erstelle(transaktion, con);
                 if (!erfolgreich) return false;
 
@@ -153,9 +153,8 @@ public class FinanzenService
                         if (!erfolgreich) return false;
                     }
                 }
+                tr.commit();
             }
-
-            tr.commit();
         }
         
         return true;
@@ -179,7 +178,7 @@ public class FinanzenService
         return budgetBuchung;
     }
 
-    private Transaktion mapAufTransaktion(TransaktionWiederkehrend wiederkehrend) 
+    private Transaktion mapToTransaktion(TransaktionWiederkehrend wiederkehrend) 
     {
         Transaktion transaktion = new Transaktion();
         transaktion.setBeschreibung(wiederkehrend.getBeschreibung());
