@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.List;
+import java.util.logging.Level;
 import java.util.logging.Logger;
 
 import de.finanzen.database.DatabaseTransaction;
@@ -113,6 +114,7 @@ public class FinanzenService
     {
         List<TransaktionWiederkehrend> alleGueltigen = transaktionWiederkehrendService.getAlleGueltige();
         boolean erfolgreich;
+        int angelegt = 0,uebersprungen = 0, fehlgeschlagen = 0;
         
         for (TransaktionWiederkehrend transaktionWiederkehrend : alleGueltigen) 
         {
@@ -120,22 +122,40 @@ public class FinanzenService
             {
                 Connection con = tr.getConnection();
 
-                Transaktion transaktion = mapToTransaktion(transaktionWiederkehrend);
-                erfolgreich = transaktionService.erstelle(transaktion, con);
-                if (!erfolgreich) return false;
+                Transaktion transaktion     = mapToTransaktion(transaktionWiederkehrend);
+                boolean existiertBereits    = (transaktionService.wiederkehrendeTransaktionExistiertBereits(transaktionWiederkehrend.getId(), transaktion.getPlanungsmonat()));
+                if (existiertBereits) {
+                    uebersprungen++;
+                    continue;
+                }
+
+                try
+                {
+                    erfolgreich = transaktionService.erstelle(transaktion, con);
+                    if (!erfolgreich) throw new SQLException("Transaktion konnte nicht erstellt werden.");
+                }
+                catch (SQLException e)
+                {
+                    if (e.getErrorCode() == 1062) //error code für duplikat/sql unique index
+                    {
+                        uebersprungen++;
+                        continue;
+                    }
+                    throw e;
+                }
 
                 if (transaktionWiederkehrend.getKonto() != null) 
                 {
                     if (transaktionWiederkehrend.getKontoZiel() != null) //wenn zielkonto vorhanden, dann ist es eine umbuchung
                     {
                         erfolgreich = kontenUmbuchen(transaktion,transaktionWiederkehrend.getBetrag(),transaktionWiederkehrend.getKonto(),transaktionWiederkehrend.getKontoZiel(), con);
-                        if (!erfolgreich) return false;
+                        if (!erfolgreich) throw new SQLException("Umbuchung ist fehlgeschlagen.");
                     }
                     else //ansonsten einfache buchung
                     {
                         Buchung buchung = erstelleBuchung(transaktion,transaktionWiederkehrend.getKonto(),transaktionWiederkehrend.getBetrag());
                         erfolgreich = buchungService.erstelle(buchung, con);
-                        if (!erfolgreich) return false;
+                        if (!erfolgreich) throw new SQLException("Buchung konnte nicht erstellt werden.");
                     }
                 }
                 
@@ -144,19 +164,26 @@ public class FinanzenService
                     if (transaktionWiederkehrend.getBudgetZiel() != null) //wenn zielbudget vorhanden, dann ist es eine budget umbuchung
                     {
                         erfolgreich = budgetsUmbuchen(transaktion,transaktionWiederkehrend.getBetrag(),transaktionWiederkehrend.getBudget(),transaktionWiederkehrend.getBudgetZiel(), con);
-                        if (!erfolgreich) return false;
+                        if (!erfolgreich) throw new SQLException("Budget Umbuchung ist fehlgeschlagen.");
                     }
                     else //ansonsten einfache budget buchung
                     {
                         BudgetBuchung budgetBuchung = erstelleBudgetBuchung(transaktion,transaktionWiederkehrend.getBudget(),transaktionWiederkehrend.getBetrag());
                         erfolgreich = budgetBuchungService.erstelle(budgetBuchung, con);
-                        if (!erfolgreich) return false;
+                        if (!erfolgreich) throw new SQLException("BudgetBuchung konnte nicht erstellt werden.");
                     }
                 }
                 tr.commit();
+                angelegt++;
+            }
+            catch (SQLException e)
+            {
+                fehlgeschlagen++;
+                LOGGER.log(Level.WARNING, "Transaktion zu transaktion_wiederkehrend_id: {0}, {1} wurde nicht angelegt", new Object[]{transaktionWiederkehrend.getId(), transaktionWiederkehrend.getBeschreibung()});
+                LOGGER.log(Level.WARNING, e.getMessage());
             }
         }
-        
+        LOGGER.log(Level.INFO, "Generierung der Transaktionen aus WiederkehrendeTransaktionen abgeschlossen: Erstellt: {0}, Übersprungen: {1}, Fehlgeschlagen: {2}",new Object[]{angelegt, uebersprungen, fehlgeschlagen});
         return true;
     }
 

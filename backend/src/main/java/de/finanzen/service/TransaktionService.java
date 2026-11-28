@@ -2,6 +2,7 @@ package de.finanzen.service;
 
 import java.sql.Connection;
 import java.sql.SQLException;
+import java.time.LocalDate;
 import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -113,6 +114,11 @@ public class TransaktionService
         if (transaktion.getBeschreibung() == null || transaktion.getBeschreibung().trim().isEmpty())    throw new IllegalArgumentException("Der Transaktionsbeschreibung darf nicht leer sein.");
     
         if (transaktion.getTransaktionsart() == null)                                                   throw new IllegalArgumentException("Die Transaktion benötigt eine Transaktionsart.");
+    }
+
+    public boolean wiederkehrendeTransaktionExistiertBereits(int transaktion_wiederkehrend_id, LocalDate planungsmonat) throws SQLException
+    {
+        return transaktionRepository.wiederkehrendeTransaktionExistiertBereits(transaktion_wiederkehrend_id, planungsmonat);
     }
 
 }

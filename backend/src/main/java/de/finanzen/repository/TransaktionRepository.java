@@ -6,6 +6,7 @@ import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.logging.Level;
@@ -220,5 +221,44 @@ public class TransaktionRepository
         transaktion.setBeschreibung(rs.getString("beschreibung"));
 
         return transaktion;
+    }
+
+    
+    public boolean wiederkehrendeTransaktionExistiertBereits(int transaktion_wiederkehrend_id, LocalDate planungsmonat) throws SQLException
+    {
+        try (Connection con = DatabaseConnection.getConnection())
+        {
+            return wiederkehrendeTransaktionExistiertBereits(transaktion_wiederkehrend_id, planungsmonat, con);
+        }
+    }
+
+    public boolean wiederkehrendeTransaktionExistiertBereits(int transaktion_wiederkehrend_id, LocalDate planungsmonat, Connection con) throws SQLException
+    {
+        boolean schonVorhanden;
+        Date    datum = Date.valueOf(planungsmonat);
+        
+        String sql = "SELECT EXISTS ( ";
+        sql = sql +     "SELECT 1 ";
+        sql = sql +     "FROM Transaktion ";
+        sql = sql +     "WHERE transaktion_wiederkehrend_id = ? ";
+        sql = sql +     "AND YEAR(planungsmonat) = YEAR(?) ";
+        sql = sql +     "AND MONTH(planungsmonat) = MONTH(?) ";
+        sql = sql +  ") ";
+
+        try (PreparedStatement stmt = con.prepareStatement(sql))
+        {
+            stmt.setInt(1, transaktion_wiederkehrend_id);
+            stmt.setDate(2, datum);
+            stmt.setDate(3, datum);
+            LOGGER.log(Level.FINE,"wiederkehrendeTransaktionExistiertBereits: Query Statement prepared.");
+
+            try (ResultSet rs = stmt.executeQuery())
+            {
+                schonVorhanden = rs.getBoolean(1);
+            }
+
+            LOGGER.log(Level.FINE,"wiederkehrendeTransaktionExistiertBereits: SQL executed successfully.");
+            return schonVorhanden;
+        }
     }
 }
