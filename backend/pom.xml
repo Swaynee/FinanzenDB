@@ -12,26 +12,30 @@
     <version>1.0-SNAPSHOT</version>
 
     <properties>
-        <!--> <maven.compiler.source>27</maven.compiler.source> -->
-        <!--> <maven.compiler.target>27</maven.compiler.target> -->
         <maven.compiler.release>27</maven.compiler.release>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     </properties>
 
     <dependencies>
 
+        <!-- mariadb jdbc treiber -->
+        <!-- Source: https://mvnrepository.com/artifact/org.mariadb.jdbc/mariadb-java-client -->
         <dependency>
             <groupId>org.mariadb.jdbc</groupId>
             <artifactId>mariadb-java-client</artifactId>
-            <version>3.5.6</version>
+            <version>4.0.0</version>
         </dependency>
 
+        <!-- github dotenv für die datenbank zugangsdaten -->
+        <!-- Source: https://mvnrepository.com/artifact/io.github.cdimascio/java-dotenv -->
         <dependency>
             <groupId>io.github.cdimascio</groupId>
             <artifactId>java-dotenv</artifactId>
             <version>5.2.2</version>
         </dependency>
 
+        <!-- junit für unit tests -->
+        <!-- Source: https://mvnrepository.com/artifact/org.junit.jupiter/junit-jupiter-api -->
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>
@@ -39,6 +43,8 @@
             <scope>test</scope>
         </dependency>
 
+        <!-- mockito auch für unit tests um fake-datenbankzugriffe zu simulieren -->
+        <!-- Source: https://mvnrepository.com/artifact/org.mockito/mockito-core -->
         <dependency>
             <groupId>org.mockito</groupId>
             <artifactId>mockito-core</artifactId>
@@ -46,15 +52,27 @@
             <scope>test</scope>
         </dependency>
 
+        <!-- gson für JSON serialization -->
+        <!-- Source: https://mvnrepository.com/artifact/com.google.code.gson/gson -->
+        <dependency>
+            <groupId>com.google.code.gson</groupId>
+            <artifactId>gson</artifactId>
+            <version>2.15.0</version>
+        </dependency>
+
     </dependencies>
 
     <build>
         <plugins>
+
+            <!-- für die automatische erkennung von unit tests-->
+            <!-- Source: https://mvnrepository.com/artifact/org.apache.maven.plugins/maven-surefire-plugin -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
                 <version>3.5.4</version>
             </plugin>
+            
         </plugins>
     </build>
 
