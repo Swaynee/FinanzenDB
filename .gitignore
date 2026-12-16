@@ -16,6 +16,9 @@ Thumbs.db
 #alte DB migrationsdaten
 /backend/database/migrate.sql
 
+#DB backup
+/backup/*
+
 #log
 backend/finanzen.log
 

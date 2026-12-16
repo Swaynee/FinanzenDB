@@ -1,13 +1,15 @@
 package de.finanzen.service;
 
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.*;
-
 import java.sql.SQLException;
 import java.time.LocalDate;
 
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
 
 import de.finanzen.model.Transaktion;
 import de.finanzen.model.Transaktionsart;
@@ -15,8 +17,8 @@ import de.finanzen.repository.TransaktionRepository;
 
 public class TransaktionServiceTest
 {
-    private TransaktionRepository transaktionRepository;
-    private TransaktionService transaktionService;
+    private TransaktionRepository   transaktionRepository;
+    private TransaktionService      transaktionService;
 
     @BeforeEach
     void setUp()
