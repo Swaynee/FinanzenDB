@@ -1,28 +1,56 @@
 package de.finanzen.api;
 
+import java.io.IOException;
+import java.net.InetSocketAddress;
+import java.nio.file.Path;
+import java.util.logging.Level;
 import java.util.logging.Logger;
+
+import com.sun.net.httpserver.HttpHandler;
+import com.sun.net.httpserver.HttpServer;
 
 import io.github.cdimascio.dotenv.Dotenv;
 
 public class HttpServerManager
 {
-    private static final Dotenv dotenv       = Dotenv.load();
-    private static final String SERVER_URL   = dotenv.get("SERVER_URL");
-    private static final Logger LOGGER       = Logger.getLogger(HttpServerManager.class.getName()); 
+    private final HttpServer server;
 
-    public HttpServerManager() 
+    private static final Dotenv dotenv          = Dotenv.load();
+    private static final String SERVER_HOST     = dotenv.get("SERVER_URL");
+    private static final int    SERVER_PORT     = Integer.parseInt(dotenv.get("SERVER_PORT"));
+    private static final String FRONTEND_PATH   = dotenv.get("FRONTEND_PATH");
+
+    private static final Logger LOGGER          = Logger.getLogger(HttpServerManager.class.getName()); 
+
+    public HttpServerManager() throws IOException 
     {
-        
+        this.server = HttpServer.create(new InetSocketAddress(SERVER_HOST, SERVER_PORT),0);
+        this.server.createContext("/", new StaticFileHandler(Path.of(FRONTEND_PATH)));
+
+        LOGGER.log(Level.CONFIG, "Frontend-Pfad: {0}", FRONTEND_PATH);
+    }
+
+    public void registriereController(String pfad, HttpHandler controller) 
+    {
+        this.server.createContext(pfad, controller);
+
+        LOGGER.log(Level.FINE, "Controller registriert: {0}",pfad);
     }
 
     public void start() 
     {
-        
+        this.server.start();
+
+        LOGGER.log(Level.INFO, "HTTP-Server gestartet: http://{0}:{1}",new Object[]{SERVER_HOST, SERVER_PORT});
     }
 
     public void stop() 
     {
-        
+        LOGGER.log(Level.INFO, "HTTP-Server wird beendet.");
+
+        this.server.stop(5);
+
+        LOGGER.log(Level.INFO, "HTTP-Server beendet.");
     }
 
 }
