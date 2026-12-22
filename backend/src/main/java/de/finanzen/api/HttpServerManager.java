@@ -16,7 +16,7 @@ public class HttpServerManager
     private final HttpServer server;
 
     private static final Dotenv dotenv          = Dotenv.load();
-    private static final String SERVER_HOST     = dotenv.get("SERVER_URL");
+    private static final String SERVER_HOST     = dotenv.get("SERVER_HOST");
     private static final int    SERVER_PORT     = Integer.parseInt(dotenv.get("SERVER_PORT"));
     private static final String FRONTEND_PATH   = dotenv.get("FRONTEND_PATH");
 
@@ -41,7 +41,7 @@ public class HttpServerManager
     {
         this.server.start();
 
-        LOGGER.log(Level.INFO, "HTTP-Server gestartet: http://{0}:{1}",new Object[]{SERVER_HOST, SERVER_PORT});
+        LOGGER.log(Level.INFO, "HTTP-Server gestartet: http://{0}:{1}",new Object[]{SERVER_HOST, String.valueOf(SERVER_PORT)});
     }
 
     public void stop() 

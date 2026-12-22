@@ -1,6 +1,7 @@
 package de.finanzen;
 
 import java.io.IOException;
+import java.util.logging.Logger;
 
 import de.finanzen.api.HttpServerManager;
 import de.finanzen.controller.KontoController;
@@ -9,6 +10,8 @@ import de.finanzen.service.KontoService;
 
 public class Main 
 {
+    private static final Logger     LOGGER = Logger.getLogger(Main.class.getName());
+    
     public static void main(String[] args) 
     {
         KontoRepository kontoRepository = new KontoRepository();
@@ -23,7 +26,7 @@ public class Main
         }
         catch (IOException e) 
         {
-
+            
         }
 
     }
