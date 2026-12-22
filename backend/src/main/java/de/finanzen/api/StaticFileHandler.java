@@ -25,8 +25,6 @@ public class StaticFileHandler implements HttpHandler
     @Override
     public void handle(HttpExchange exchange) throws IOException 
     {
-        LOGGER.log(Level.FINE, "HTTP-Anfrage: {0} {1}", new Object[]{exchange.getRequestMethod(),exchange.getRequestURI().getPath()});
-
         if (!exchange.getRequestMethod().equals("GET")) 
         {
             exchange.getResponseHeaders().set("Allow", "GET");

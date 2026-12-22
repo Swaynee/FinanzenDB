@@ -60,7 +60,7 @@ public class KontoController implements HttpHandler
             return;
         }
 
-        if (pfad.equals("/api/konten/[0-9]+"))
+        if (pfad.matches("\\/api\\/konten\\/[0-9]+"))
         {
             int konto_id;
 
