@@ -25,24 +25,6 @@ public class StaticFileHandler implements HttpHandler
     @Override
     public void handle(HttpExchange exchange) throws IOException 
     {
-        try (exchange) 
-        {
-            //weiterer try block, damit der exchange beim fehler nicht geschlossen wird und die fehlermeldung noch geschickt werden kann
-            try 
-            {
-                verarbeiteAnfrage(exchange);
-            }
-            catch (IOException | RuntimeException e)
-            {
-                LOGGER.log(Level.SEVERE,"Fehler beim Verarbeiten der HTTP-Anfrage.", e);
-
-                if (exchange.getResponseCode() == -1) exchange.sendResponseHeaders(500, -1);
-            }
-        } 
-    }
-
-    private void verarbeiteAnfrage(HttpExchange exchange) throws IOException 
-    {
         LOGGER.log(Level.FINE, "HTTP-Anfrage: {0} {1}", new Object[]{exchange.getRequestMethod(),exchange.getRequestURI().getPath()});
 
         if (!exchange.getRequestMethod().equals("GET")) 
@@ -110,5 +92,6 @@ public class StaticFileHandler implements HttpHandler
 
         return "application/octet-stream";
     }
+    
     
 }
