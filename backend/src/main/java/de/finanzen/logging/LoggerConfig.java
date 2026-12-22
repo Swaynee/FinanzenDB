@@ -22,7 +22,8 @@ public class LoggerConfig
             
 
         // Globales Log-Level
-        rootLogger.setLevel(Level.FINE);
+        rootLogger.setLevel(Level.INFO);
+        Logger.getLogger("de.finanzen").setLevel(Level.FINE);
 
         // -------------------------------------------------
         // Konsole

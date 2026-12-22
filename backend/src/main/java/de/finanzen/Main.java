@@ -19,7 +19,7 @@ public class Main
         try 
         {
             LoggerConfig.setup();
-            LOGGER.info("Anwendung wird gestartet.");
+            LOGGER.log(Level.INFO,"Anwendung wird gestartet.");
 
             KontoRepository kontoRepository = new KontoRepository();
             KontoService kontoService       = new KontoService(kontoRepository);

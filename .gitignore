@@ -21,5 +21,6 @@ Thumbs.db
 
 #log
 backend/finanzen.log
+backend/*.log.lck
 
 TODO.txt
