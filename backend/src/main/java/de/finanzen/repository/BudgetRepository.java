@@ -73,13 +73,13 @@ public class BudgetRepository
 
         try (PreparedStatement   stmt    = con.prepareStatement(sql))
         {
-            LOGGER.log(Level.FINE,"getAlle: Query Statement prepared.");
+            LOGGER.log(Level.FINE,"getAlleAktiven: Query Statement prepared.");
             try (ResultSet rs = stmt.executeQuery())
             {
                 while (rs.next()) budgets.add(mapResultSetToBudget(rs));
             }
         }
-        LOGGER.log(Level.FINE,"getAlle: ResultSet retrieved successfully.");
+        LOGGER.log(Level.FINE,"getAlleAktiven: ResultSet retrieved successfully.");
         return budgets;
     }
 

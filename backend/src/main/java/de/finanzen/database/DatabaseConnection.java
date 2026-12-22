@@ -19,9 +19,9 @@ public class DatabaseConnection
 
     public static Connection getConnection() throws SQLException
     {
-        LOGGER.log(Level.FINE, "databaseConnection: establishing database connection.");
+        LOGGER.log(Level.FINE, "Baue Datenbankverbindung auf.");
         Connection con = DriverManager.getConnection(DB_URL, DB_USER, DB_PASSWORD);
-        LOGGER.log(Level.FINE,"databaseConnection: connection established successfully");
+        LOGGER.log(Level.FINE,"Datenbankverbindung erfolgreich aufgebaut.");
         return con;
     }
     

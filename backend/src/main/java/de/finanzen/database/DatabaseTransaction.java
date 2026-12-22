@@ -19,12 +19,12 @@ public class DatabaseTransaction implements AutoCloseable
             con.setAutoCommit(false);
             this.connection = con;
 
-            LOGGER.log(Level.FINE,"databaseTransaction: connection established successfully");
+            LOGGER.log(Level.FINE,"Verbindung erfolgreich aufgebaut.");
         }
         catch (SQLException e)
         {
             con.close();
-            LOGGER.log(Level.FINE,"databaseTransaction: connection closed");
+            LOGGER.log(Level.FINE,"Verbindung getrennt.");
 
             throw e;
         }
@@ -37,7 +37,7 @@ public class DatabaseTransaction implements AutoCloseable
         this.connection.commit();
         this.committed = true;
 
-        LOGGER.log(Level.FINE,"commit: transaction successful");
+        LOGGER.log(Level.FINE,"commit: Transaktion erfolgreich.");
     }
 
     @Override
@@ -49,12 +49,12 @@ public class DatabaseTransaction implements AutoCloseable
             {
                 this.connection.rollback();
 
-                LOGGER.log(Level.FINE,"close: transaction failed");
+                LOGGER.log(Level.FINE,"close: Transaktion fehlgeschlagen.");
             } 
         }
         finally
         {
-            LOGGER.log(Level.FINE,"close: transaction connection closed");
+            LOGGER.log(Level.FINE,"close: Transaktionsverbindung getrennt.");
         }
     }
 }
