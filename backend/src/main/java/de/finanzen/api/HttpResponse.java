@@ -9,7 +9,7 @@ import com.sun.net.httpserver.HttpExchange;
 
 public class HttpResponse 
 {
-    private static final Gson GSON = new Gson();
+    private static final Gson GSON = JSONConfig.getGson();
 
     private HttpResponse() {}
 
