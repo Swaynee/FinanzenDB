@@ -55,13 +55,44 @@ public class KontoController implements HttpHandler
 
         LOGGER.log(Level.FINE, "GET-Anfrage: {0}", pfad);
 
-        if (!pfad.equals("/api/konten")) 
+        if (pfad.equals("/api/konten")) 
         {
-            HttpResponse.sendError(exchange, 404, "Endpunkt nicht gefunden.");
+            List<Konto> konten = kontoService.getAlleAktiven();
+            HttpResponse.sendJSON(exchange, 200, konten); 
             return;
         }
-        List<Konto> konten = kontoService.getAlleAktiven();
-        HttpResponse.sendJSON(exchange, 200, konten);   
+
+        if (pfad.equals("/api/konten/[0-9]+"))
+        {
+            int konto_id;
+            try {
+                konto_id = Integer.parseInt(pfad.substring("/api/konten/".length()));
+            } 
+            catch (NumberFormatException e) 
+            {
+                HttpResponse.sendError(exchange,400, "Ungültige Konto-ID.");
+                return;
+            }
+
+            if (konto_id <= 0)
+            {
+                HttpResponse.sendError(exchange,400, "Ungültige Konto-ID.");
+                return;
+            }
+
+            Konto konto = kontoService.getById(konto_id);
+
+            if (konto == null)
+            {
+                HttpResponse.sendError(exchange, 404, "Konto nicht gefunden.");
+                return;
+            }
+
+            HttpResponse.sendJSON(exchange, 200, konto);
+            return;
+        }
+
+        HttpResponse.sendError(exchange, 404, "Endpunkt nicht gefunden.");
     }
 
     private void handlePost(HttpExchange exchange) {
