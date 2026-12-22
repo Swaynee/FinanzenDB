@@ -13,36 +13,36 @@ import de.finanzen.api.HttpResponse;
 import de.finanzen.model.Konto;
 import de.finanzen.service.KontoService;
 
-public class KontoController implements HttpHandler 
+public class KontoController implements HttpHandler
 {
     private final KontoService kontoService;
 
-    public KontoController(KontoService kontoService) 
+    public KontoController(KontoService kontoService)
     {
         this.kontoService = kontoService;
     }
 
     @Override
-    public void handle(HttpExchange exchange) throws IOException 
+    public void handle(HttpExchange exchange) throws IOException
     {
-        try 
+        try
         {
-            switch (exchange.getRequestMethod()) 
+            switch (exchange.getRequestMethod())
             {
                 case "GET" -> handleGet(exchange);
                 case "POST" -> handlePost(exchange);
                 case "PUT" -> handlePut(exchange);
                 case "PATCH" -> handlePatch(exchange);
                 case "DELETE" -> handleDelete(exchange);
-                default -> { 
+                default -> {
                     exchange.getResponseHeaders().set("Allow", "GET, POST, PUT, PATCH, DELETE");
                     throw new HttpException(405, "HTTP-Methode nicht erlaubt");
                 }
             }
-        }  
+        }
         catch (SQLException e)
         {
-            throw new RuntimeException("Datenbankfehler im KontoController.",e);
+            throw new RuntimeException("Datenbankfehler im KontoController.", e);
         }
     }
 
@@ -50,10 +50,10 @@ public class KontoController implements HttpHandler
     {
         String pfad = exchange.getRequestURI().getPath();
 
-        if (pfad.equals("/api/konten")) 
+        if (pfad.equals("/api/konten"))
         {
             List<Konto> konten = kontoService.getAlleAktiven();
-            HttpResponse.sendJSON(exchange, 200, konten); 
+            HttpResponse.sendJSON(exchange, 200, konten);
             return;
         }
 
@@ -71,16 +71,16 @@ public class KontoController implements HttpHandler
 
         Konto konto = HttpRequest.readJson(exchange, Konto.class);
         boolean erfolgreich;
-        try 
+        try
         {
             erfolgreich = kontoService.erstelle(konto);
-        } 
-        catch (IllegalArgumentException e) 
+        }
+        catch (IllegalArgumentException e)
         {
             throw new HttpException(400, e.getMessage(), e);
         }
         if (!erfolgreich) throw new HttpException(500, "Konto konnte nicht erstellt werden.");
-        exchange.getResponseHeaders().set("Location", "/api/konten/"+konto.getId());
+        exchange.getResponseHeaders().set("Location", "/api/konten/" + konto.getId());
         HttpResponse.sendJSON(exchange, 201, konto);
     }
 
@@ -89,19 +89,18 @@ public class KontoController implements HttpHandler
         int konto_id = getKontoId(exchange);
         Konto konto = HttpRequest.readJson(exchange, Konto.class);
         if ((konto.getId() != 0) && konto.getId() != konto_id) throw new HttpException(400, "Konto-ID stimmt nicht mit der URL überein.");
-        
+
         konto.setId(konto_id);
-        if (kontoService.getById(konto_id) == null) throw new HttpException(404, "Konto nicht gefunden.");
 
         boolean erfolgreich;
 
-        try 
+        try
         {
             erfolgreich = kontoService.aktualisiere(konto);
-        } 
-        catch (IllegalArgumentException e) 
+        }
+        catch (IllegalArgumentException e)
         {
-            throw new HttpException(500, "Konto konnte nicht aktualisiert werden.");
+            throw new HttpException(400, e.getMessage(), e);
         }
 
         if (!erfolgreich) throw new HttpException(500, "Konto konnte nicht aktualisiert werden.");
@@ -109,15 +108,17 @@ public class KontoController implements HttpHandler
         HttpResponse.sendJSON(exchange, 200, konto);
     }
 
-    private void handlePatch(HttpExchange exchange) {
+    private void handlePatch(HttpExchange exchange)
+    {
         throw new UnsupportedOperationException("Not supported yet.");
     }
 
-    private void handleDelete(HttpExchange exchange) {
+    private void handleDelete(HttpExchange exchange)
+    {
         throw new UnsupportedOperationException("Not supported yet.");
     }
 
-    private int getKontoId(HttpExchange exchange) 
+    private int getKontoId(HttpExchange exchange)
     {
         String pfad = exchange.getRequestURI().getPath();
 
@@ -125,11 +126,11 @@ public class KontoController implements HttpHandler
 
         int konto_id;
 
-        try 
+        try
         {
             konto_id = Integer.parseInt(pfad.split("/")[3]);
-        } 
-        catch (NumberFormatException e) 
+        }
+        catch (NumberFormatException e)
         {
             throw new HttpException(400, "Ungültige Konto-ID.");
         }
@@ -139,8 +140,7 @@ public class KontoController implements HttpHandler
             throw new HttpException(400, "Ungültige Konto-ID.");
         }
 
-        return konto_id; 
+        return konto_id;
     }
 
-    
 }

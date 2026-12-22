@@ -7,6 +7,8 @@ import java.util.logging.Logger;
 import com.sun.net.httpserver.Filter;
 import com.sun.net.httpserver.HttpExchange;
 
+import de.finanzen.service.ServiceException;
+
 public class ErrorHandlingFilter extends Filter
 {
     private static final Logger LOGGER = Logger.getLogger(ErrorHandlingFilter.class.getName());
@@ -29,10 +31,15 @@ public class ErrorHandlingFilter extends Filter
             LOGGER.log((e.getStatusCode() >= 500) ? Level.SEVERE : Level.FINE, "HTTP-Fehler: {0} - {1}",new Object[]{e.getStatusCode(), e.getMessage()});
             sendError(exchange, e.getStatusCode(), e.getMessage());
         }
-        catch (IOException | RuntimeException e)
+        catch (IOException e)
         {
             LOGGER.log(Level.SEVERE, "Unerwarteter Fehler bei der HTTP-Verarbeitung.", e);
             sendError(exchange, 500, "Interner Serverfehler.");
+        }
+        catch (ServiceException e)
+        {
+            LOGGER.log(Level.FINE, e.getMessage());
+            sendError(exchange, 404, e.getMessage());
         }
     }
 

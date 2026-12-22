@@ -48,7 +48,7 @@ public class KontoService
         if (konto.getId() <= 0) throw new IllegalArgumentException("Das Konto besitzt keine gültige ID.");
 
         Konto vorhanden = kontoRepository.getById(konto.getId());
-        if (vorhanden == null) return false;
+        if (vorhanden == null) throw new ServiceException("Das Konto konnte nicht geöffnet werden.");
 
         boolean erfolgreich = kontoRepository.save(konto);
         if (erfolgreich) LOGGER.log(Level.INFO, "Konto aktualisiert: {0}", konto.getId());
@@ -59,8 +59,8 @@ public class KontoService
     {
         Konto konto = getById(konto_id);
 
-        if (konto == null) return false;
-        if (!konto.istAktiv()) return false;
+        if (konto == null) throw new ServiceException("Das Konto konnte nicht geöffnet werden.");
+        if (!konto.istAktiv()) throw new ServiceException("Das Konto ist bereits inaktiv.");
 
         boolean erfolgreich = kontoRepository.delete(konto);
         if (erfolgreich) LOGGER.log(Level.INFO, "Konto deaktiviert: {0}", konto_id);
