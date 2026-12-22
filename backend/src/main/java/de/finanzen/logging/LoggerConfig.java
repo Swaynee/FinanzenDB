@@ -1,7 +1,11 @@
 package de.finanzen.logging;
 
 import java.io.IOException;
-import java.util.logging.*;
+import java.util.logging.ConsoleHandler;
+import java.util.logging.FileHandler;
+import java.util.logging.Handler;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 public class LoggerConfig 
 {
@@ -10,7 +14,12 @@ public class LoggerConfig
         Logger rootLogger = Logger.getLogger("");
 
         // Vorhandene Handler entfernen
-        for (Handler handler : rootLogger.getHandlers()) rootLogger.removeHandler(handler);
+        for (Handler handler : rootLogger.getHandlers())
+        {
+            rootLogger.removeHandler(handler);
+            handler.close();
+        }
+            
 
         // Globales Log-Level
         rootLogger.setLevel(Level.FINE);
