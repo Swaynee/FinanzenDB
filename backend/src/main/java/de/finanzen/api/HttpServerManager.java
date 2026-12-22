@@ -8,6 +8,7 @@ import java.util.logging.Logger;
 
 import com.sun.net.httpserver.HttpHandler;
 import com.sun.net.httpserver.HttpServer;
+import com.sun.net.httpserver.HttpContext;
 
 import io.github.cdimascio.dotenv.Dotenv;
 
@@ -25,16 +26,24 @@ public class HttpServerManager
     public HttpServerManager() throws IOException 
     {
         this.server = HttpServer.create(new InetSocketAddress(SERVER_HOST, SERVER_PORT),0);
-        this.server.createContext("/", new StaticFileHandler(Path.of(FRONTEND_PATH)));
+        registriereContext("/", new StaticFileHandler(Path.of(FRONTEND_PATH)));
 
         LOGGER.log(Level.CONFIG, "Frontend-Pfad: {0}", FRONTEND_PATH);
     }
 
     public void registriereController(String pfad, HttpHandler controller) 
     {
-        this.server.createContext(pfad, controller);
+        registriereContext(pfad,controller);
+    }
 
-        LOGGER.log(Level.FINE, "Controller registriert: {0}",pfad);
+    private void registriereContext(String pfad, HttpHandler handler) 
+    {
+        HttpContext context = this.server.createContext(pfad, handler);
+
+        context.getFilters().add(new LoggingFilter());
+        context.getFilters().add(new ErrorHandlingFilter());
+
+        LOGGER.log(Level.FINE, "HTTP-Context registriert: {0}",pfad);
     }
 
     public void start() 
