@@ -79,16 +79,9 @@ public class KontoController implements HttpHandler
         validiereJSONFelder(json, false);
         Konto konto = JSONConfig.getGson().fromJson(json, Konto.class);
 
-        boolean erfolgreich;
-        try
-        {
-            erfolgreich = kontoService.erstelle(konto);
-        }
-        catch (IllegalArgumentException e)
-        {
-            throw new HttpException(400, e.getMessage(), e);
-        }
+        boolean erfolgreich = kontoService.erstelle(konto);
         if (!erfolgreich) throw new HttpException(500, "Konto konnte nicht erstellt werden.");
+
         exchange.getResponseHeaders().set("Location", "/api/konten/" + konto.getId());
         HttpResponse.sendJSON(exchange, 201, konto);
     }
@@ -103,17 +96,7 @@ public class KontoController implements HttpHandler
         Konto konto = JSONConfig.getGson().fromJson(json, Konto.class);
         konto.setId(konto_id);
 
-        boolean erfolgreich;
-
-        try
-        {
-            erfolgreich = kontoService.aktualisiere(konto);
-        }
-        catch (IllegalArgumentException e)
-        {
-            throw new HttpException(400, e.getMessage(), e);
-        }
-
+        boolean erfolgreich = kontoService.aktualisiere(konto);
         if (!erfolgreich) throw new HttpException(500, "Konto konnte nicht aktualisiert werden.");
 
         HttpResponse.sendJSON(exchange, 200, konto);
