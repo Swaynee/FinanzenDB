@@ -6,6 +6,8 @@ import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
+import de.finanzen.exception.EntityNotFoundException;
+import de.finanzen.exception.ValidationException;
 import de.finanzen.model.Budget;
 import de.finanzen.repository.BudgetRepository;
 
@@ -26,7 +28,7 @@ public class BudgetService
 
     public Budget getById(int budget_id) throws SQLException
     {
-        if (budget_id <= 0) throw new IllegalArgumentException("Die Budget-ID muss größer als 0 sein.");
+        if (budget_id <= 0) throw new ValidationException("Die Budget-ID muss größer als 0 sein.");
         return budgetRepository.getById(budget_id);
     }
 
@@ -34,7 +36,7 @@ public class BudgetService
     {
         validiere(budget);
 
-        if (budget.getId() != 0) throw new IllegalArgumentException("Ein neues Budget darf noch keine ID besitzen.");
+        if (budget.getId() != 0) throw new ValidationException("Ein neues Budget darf noch keine ID besitzen.");
 
         boolean erfolgreich = budgetRepository.save(budget);
         if (erfolgreich) LOGGER.log(Level.INFO,"Budget erstellt: {0}",budget.getId());
@@ -45,10 +47,10 @@ public class BudgetService
     {
         validiere(budget);
 
-        if (budget.getId() <= 0) throw new IllegalArgumentException("Das Budget besitzt keine gültige ID.");
+        if (budget.getId() <= 0) throw new ValidationException("Das Budget besitzt keine gültige ID.");
 
         Budget vorhanden = budgetRepository.getById(budget.getId());
-        if (vorhanden == null) return false;
+        if (vorhanden == null) throw new EntityNotFoundException("Budget nicht gefunden.");
 
         boolean erfolgreich = budgetRepository.save(budget);
         if (erfolgreich) LOGGER.log(Level.INFO, "Budget aktualisiert: {0}", budget.getId());
@@ -59,8 +61,8 @@ public class BudgetService
     {
         Budget budget = getById(budget_id);
 
-        if (budget == null) return false;
-        if (!budget.istAktiv()) return false;
+        if (budget == null) throw new EntityNotFoundException("Budget nicht gefunden.");
+        if (!budget.istAktiv()) return true;
 
         boolean erfolgreich = budgetRepository.delete(budget);
         if (erfolgreich) LOGGER.log(Level.INFO, "Budget deaktiviert: {0}", budget_id);
@@ -69,7 +71,7 @@ public class BudgetService
 
     private void validiere(Budget budget)
     {
-        if (budget == null)                                                 throw new IllegalArgumentException("Das Budget darf nicht null sein.");
-        if (budget.getName() == null || budget.getName().trim().isEmpty())  throw new IllegalArgumentException("Der Budgetname darf nicht leer sein.");
+        if (budget == null)                                                 throw new ValidationException("Das Budget darf nicht null sein.");
+        if (budget.getName() == null || budget.getName().trim().isEmpty())  throw new ValidationException("Der Budgetname darf nicht leer sein.");
     }
 }
