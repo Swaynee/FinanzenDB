@@ -5,7 +5,6 @@ import java.sql.SQLException;
 import java.util.List;
 import java.util.Set;
 
-import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
@@ -64,7 +63,7 @@ public class BudgetController implements HttpHandler
             return;
         }
 
-        int budget_id = getBudgetId(exchange);
+        int budget_id = HttpRequest.readId(exchange, "/api/budgets");
 
         Budget budget = budgetService.getById(budget_id);
 
@@ -92,7 +91,7 @@ public class BudgetController implements HttpHandler
 
     private void handlePut(HttpExchange exchange) throws SQLException, IOException
     {
-        int budget_id = getBudgetId(exchange);
+        int budget_id = HttpRequest.readId(exchange, "/api/budgets");
 
         JsonObject json = HttpRequest.readJSONObject(exchange);
 
@@ -108,68 +107,20 @@ public class BudgetController implements HttpHandler
 
     private void handleDelete(HttpExchange exchange) throws SQLException, IOException
     {
-        int budget_id = getBudgetId(exchange);
+        int budget_id = HttpRequest.readId(exchange, "/api/budgets");
 
         if (!budgetService.deaktiviere(budget_id)) throw new HttpException(500, "Budget konnte nicht deaktiviert werden.");
 
         HttpResponse.sendNoContent(exchange);
     }
 
-    private int getBudgetId(HttpExchange exchange)
-    {
-        String pfad = exchange.getRequestURI().getPath();
-
-        if (!pfad.matches("/api/budgets/[0-9]+")) throw new HttpException(404, "Endpunkt nicht gefunden.");
-
-        int budget_id;
-
-        try
-        {
-            budget_id = Integer.parseInt(pfad.split("/")[3]);
-        }
-        catch (NumberFormatException e)
-        {
-            throw new HttpException(400, "Ungültige Budget-ID.");
-        }
-
-        if (budget_id <= 0) throw new HttpException(400, "Ungültige Budget-ID.");
-
-        return budget_id;
-    }
-
     private void validiereJsonFelder(JsonObject json, boolean vollstaendig)
     {
-        for (String feld : json.keySet())
-        {
-            if (!BUDGET_FELDER.contains(feld)) throw new HttpException(400, "Unzulässiges Feld: " + feld);
-        }
+        JSONConfig.validiereErlaubteFelder(json, BUDGET_FELDER);
 
-        if (vollstaendig)
-        {
-            for (String feld : BUDGET_FELDER)
-            {
-                if (!json.has(feld)) throw new HttpException(400, "Fehlendes Feld: " + feld);
-            }
-        }
+        if (vollstaendig) JSONConfig.validierePflichtfelder(json, BUDGET_FELDER);
 
-        if (json.has("aktiv"))
-        {
-            JsonElement wert = json.get("aktiv");
-
-            if (!wert.isJsonPrimitive() || !wert.getAsJsonPrimitive().isBoolean())
-            {
-                throw new HttpException(400, "Das Feld aktiv muss ein Boolean sein.");
-            }
-        }
-
-        if (json.has("name"))
-        {
-            JsonElement wert = json.get("name");
-
-            if (!wert.isJsonPrimitive() || !wert.getAsJsonPrimitive().isString())
-            {
-                throw new HttpException(400, "Das Feld name muss ein String sein.");
-            }
-        }
+        JSONConfig.validiereString(json, "name", false);
+        JSONConfig.validiereBoolean(json, "aktiv");
     }
 }

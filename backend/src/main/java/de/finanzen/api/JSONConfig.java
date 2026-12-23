@@ -1,38 +1,74 @@
 package de.finanzen.api;
 
 import java.time.LocalDate;
+import java.util.Set;
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonDeserializer;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.google.gson.JsonPrimitive;
 import com.google.gson.JsonSerializer;
 
-public class JSONConfig 
+import de.finanzen.exception.HttpException;
+
+public class JSONConfig
 {
     private static final Gson GSON = new GsonBuilder()
-        .registerTypeAdapter(
-            LocalDate.class,
-            (JsonSerializer<LocalDate>) (datum, typ, context) -> new JsonPrimitive(datum.toString())
-        )
-        .registerTypeAdapter(
-            LocalDate.class,
-            (JsonDeserializer<LocalDate>) (json, typ, context) -> {
-                if (!json.isJsonPrimitive() || !json.getAsJsonPrimitive().isString()) throw new JsonParseException("Ungültiges Datumsformat.");
-                try
-                {
-                    return LocalDate.parse(json.getAsString());
-                }
-                catch (java.time.format.DateTimeParseException e)
-                {
-                    throw new JsonParseException("Ungültiges Datumsformat.");
-                }
-            }
-        )
-    .create();
+            .registerTypeAdapter(
+                    LocalDate.class,
+                    (JsonSerializer<LocalDate>) (datum, typ, context) -> new JsonPrimitive(datum.toString()))
+            .registerTypeAdapter(
+                    LocalDate.class,
+                    (JsonDeserializer<LocalDate>) (json, typ, context) ->
+                    {
+                        if (!json.isJsonPrimitive() || !json.getAsJsonPrimitive().isString()) throw new JsonParseException("Ungültiges Datumsformat.");
+                        try
+                        {
+                            return LocalDate.parse(json.getAsString());
+                        }
+                        catch (java.time.format.DateTimeParseException e)
+                        {
+                            throw new JsonParseException("Ungültiges Datumsformat.");
+                        }
+                    })
+            .create();
 
-    private JSONConfig() {}
+    private JSONConfig()
+    {
+    }
 
-    public static Gson getGson() { return GSON; }
+    public static Gson getGson()
+    {
+        return GSON;
+    }
+
+    public static void validiereErlaubteFelder(JsonObject json, Set<String> erlaubteFelder)
+    {
+        for (String feld : json.keySet()) if (!erlaubteFelder.contains(feld)) throw new HttpException(400, "Unzulässiges Feld: " + feld);
+    }
+
+    public static void validierePflichtfelder(JsonObject json, Set<String> pflichtfelder)
+    {
+        for (String feld : pflichtfelder) if (!json.has(feld)) throw new HttpException(400, "Fehlendes Feld: " + feld);
+    }
+
+    public static void validiereString(JsonObject json, String feld, boolean nullable)
+    {
+        if (!json.has(feld)) return;
+
+        JsonElement wert = json.get(feld);
+        if (wert.isJsonNull() && nullable) return;
+        if (!wert.isJsonPrimitive() || !wert.getAsJsonPrimitive().isString()) throw new HttpException(400, "Das Feld " + feld + " muss ein String sein.");
+    }
+
+    public static void validiereBoolean(JsonObject json, String feld)
+    {
+        if (!json.has(feld)) return;
+
+        JsonElement wert = json.get(feld);
+        if (!wert.isJsonPrimitive() || !wert.getAsJsonPrimitive().isBoolean()) throw new HttpException(400, "Das Feld " + feld + " muss ein Boolean sein.");
+    }
 }

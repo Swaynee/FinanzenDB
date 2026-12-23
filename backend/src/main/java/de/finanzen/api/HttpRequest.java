@@ -3,6 +3,7 @@ package de.finanzen.api;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.regex.Pattern;
 
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
@@ -11,11 +12,10 @@ import com.sun.net.httpserver.HttpExchange;
 
 import de.finanzen.exception.HttpException;
 
-
 public class HttpRequest
 {
-    private static final Gson GSON = JSONConfig.getGson();
-    private static final int MAX_BODY_SIZE = 1024 * 1024;
+    private static final Gson GSON          = JSONConfig.getGson();
+    private static final int  MAX_BODY_SIZE = 1024 * 1024;
 
     public HttpRequest()
     {
@@ -56,5 +56,27 @@ public class HttpRequest
     public static JsonObject readJSONObject(HttpExchange exchange) throws IOException
     {
         return readJSON(exchange, JsonObject.class);
+    }
+
+    public static int readId(HttpExchange exchange, String basisPfad)
+    {
+        String pfad = exchange.getRequestURI().getPath();
+
+        if (!pfad.matches(Pattern.quote(basisPfad) + "/[0-9]+")) throw new HttpException(404, "Endpunkt nicht gefunden.");
+
+        int id;
+
+        try
+        {
+            id = Integer.parseInt(pfad.substring(basisPfad.length() + 1));
+        }
+        catch (NumberFormatException e)
+        {
+            throw new HttpException(400, "Ungültige ID.");
+        }
+
+        if (id <= 0) throw new HttpException(400, "Ungültige ID.");
+
+        return id;
     }
 }
