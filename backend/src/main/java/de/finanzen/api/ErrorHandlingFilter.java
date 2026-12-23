@@ -9,6 +9,7 @@ import com.sun.net.httpserver.HttpExchange;
 
 import de.finanzen.exception.EntityNotFoundException;
 import de.finanzen.exception.HttpException;
+import de.finanzen.exception.ValidationException;
 
 public class ErrorHandlingFilter extends Filter
 {
@@ -41,6 +42,10 @@ public class ErrorHandlingFilter extends Filter
         {
             LOGGER.log(Level.FINE, e.getMessage());
             sendError(exchange, 404, e.getMessage());
+        }
+        catch (ValidationException e) {
+            LOGGER.log(Level.FINE, e.getMessage());
+            sendError(exchange, 400, e.getMessage());
         }
     }
 
