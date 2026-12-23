@@ -7,7 +7,8 @@ import java.util.logging.Logger;
 import com.sun.net.httpserver.Filter;
 import com.sun.net.httpserver.HttpExchange;
 
-import de.finanzen.service.ServiceException;
+import de.finanzen.exception.EntityNotFoundException;
+import de.finanzen.exception.HttpException;
 
 public class ErrorHandlingFilter extends Filter
 {
@@ -36,7 +37,7 @@ public class ErrorHandlingFilter extends Filter
             LOGGER.log(Level.SEVERE, "Unerwarteter Fehler bei der HTTP-Verarbeitung.", e);
             sendError(exchange, 500, "Interner Serverfehler.");
         }
-        catch (ServiceException e)
+        catch (EntityNotFoundException e)
         {
             LOGGER.log(Level.FINE, e.getMessage());
             sendError(exchange, 404, e.getMessage());

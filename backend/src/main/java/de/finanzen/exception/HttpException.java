@@ -1,4 +1,4 @@
-package de.finanzen.api;
+package de.finanzen.exception;
 
 public class HttpException extends RuntimeException
 {

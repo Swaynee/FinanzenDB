@@ -9,6 +9,9 @@ import com.google.gson.JsonObject;
 import com.google.gson.JsonParseException;
 import com.sun.net.httpserver.HttpExchange;
 
+import de.finanzen.exception.HttpException;
+
+
 public class HttpRequest
 {
     private static final Gson GSON = JSONConfig.getGson();

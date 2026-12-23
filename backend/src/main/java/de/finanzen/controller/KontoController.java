@@ -10,10 +10,10 @@ import com.google.gson.JsonObject;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
 
-import de.finanzen.api.HttpException;
 import de.finanzen.api.HttpRequest;
 import de.finanzen.api.HttpResponse;
 import de.finanzen.api.JSONConfig;
+import de.finanzen.exception.HttpException;
 import de.finanzen.model.Konto;
 import de.finanzen.service.KontoService;
 
