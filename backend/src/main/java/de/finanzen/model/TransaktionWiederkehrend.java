@@ -74,11 +74,11 @@ public class TransaktionWiederkehrend
             ", budget=" +           ((budget != null)           ? budget.getName()          : null) +
             ", budgetZiel=" +       ((budget_ziel != null)      ? budget_ziel.getName()     : null) +
             ", beschreibung='" + beschreibung + '\'' +
-            ", betrag=" + betrag.toString() +
+            ", betrag=" + betrag +
             ", zahlungstag=" + zahlungstag +
             ", planungsmonatVersatz=" + planungsmonat_versatz +
-            ", gueltigAb=" + gueltig_ab.toString() +
-            ", gueltigBis=" + gueltig_bis.toString() +
+            ", gueltigAb=" + gueltig_ab +
+            ", gueltigBis=" + gueltig_bis +
             " ]";
     }
 

@@ -18,12 +18,15 @@ public class TransaktionWiederkehrendRepository
 {
     private static final Logger             LOGGER = Logger.getLogger(TransaktionWiederkehrendRepository.class.getName());
     private final TransaktionsartRepository transaktionsartRepository;
+    private final KontoRepository           kontoRepository;
+    private final BudgetRepository          budgetRepository;
 
-    public TransaktionWiederkehrendRepository(TransaktionsartRepository transaktionsartRepository)
+    public TransaktionWiederkehrendRepository(TransaktionsartRepository transaktionsartRepository, KontoRepository kontoRepository, BudgetRepository budgetRepository)
     {
-        this.transaktionsartRepository  = transaktionsartRepository;
+        this.transaktionsartRepository = transaktionsartRepository;
+        this.kontoRepository           = kontoRepository;
+        this.budgetRepository          = budgetRepository;
     }
-
 
     public TransaktionWiederkehrend getById(int transaktion_wiederkehrend_id) throws SQLException
     {
@@ -36,38 +39,37 @@ public class TransaktionWiederkehrendRepository
     public TransaktionWiederkehrend getById(int transaktion_wiederkehrend_id, Connection con) throws SQLException
     {
         String sql = "SELECT ";
-        sql = sql +     "transaktion_wiederkehrend_id, ";
-        sql = sql +     "transaktionsart_id, ";
-        sql = sql +     "konto_id, ";
-        sql = sql +     "konto_ziel_id, ";
-        sql = sql +     "budget_id, ";
-        sql = sql +     "budget_ziel_id, ";
-        sql = sql +     "beschreibung, ";
-        sql = sql +     "betrag, ";
-        sql = sql +     "zahlungstag, ";
-        sql = sql +     "planungsmonat_versatz, ";
-        sql = sql +     "gueltig_ab, ";
-        sql = sql +     "gueltig_bis ";
+        sql = sql + "transaktion_wiederkehrend_id, ";
+        sql = sql + "transaktionsart_id, ";
+        sql = sql + "konto_id, ";
+        sql = sql + "konto_ziel_id, ";
+        sql = sql + "budget_id, ";
+        sql = sql + "budget_ziel_id, ";
+        sql = sql + "beschreibung, ";
+        sql = sql + "betrag, ";
+        sql = sql + "zahlungstag, ";
+        sql = sql + "planungsmonat_versatz, ";
+        sql = sql + "gueltig_ab, ";
+        sql = sql + "gueltig_bis ";
         sql = sql + "FROM Transaktion_Wiederkehrend ";
         sql = sql + "WHERE transaktion_wiederkehrend_id = ?";
 
         try (PreparedStatement stmt = con.prepareStatement(sql))
         {
             stmt.setInt(1, transaktion_wiederkehrend_id);
-            LOGGER.log(Level.FINE,"getById: Query Statement prepared.");
+            LOGGER.log(Level.FINE, "getById: Query Statement prepared.");
 
             try (ResultSet rs = stmt.executeQuery())
             {
                 if (rs.next())
                 {
-                    LOGGER.log(Level.FINE,"getById: ResultSet retrieved successfully.");
+                    LOGGER.log(Level.FINE, "getById: ResultSet retrieved successfully.");
                     return mapResultSetToTransaktionWiederkehrend(rs, con);
                 }
             }
         }
         return null;
     }
-
 
     public List<TransaktionWiederkehrend> getAlleGueltige() throws SQLException
     {
@@ -80,26 +82,27 @@ public class TransaktionWiederkehrendRepository
     public List<TransaktionWiederkehrend> getAlleGueltige(Connection con) throws SQLException
     {
         String sql = "SELECT ";
-        sql = sql +     "transaktion_wiederkehrend_id, ";
-        sql = sql +     "transaktionsart_id, ";
-        sql = sql +     "konto_id, ";
-        sql = sql +     "konto_ziel_id, ";
-        sql = sql +     "budget_id, ";
-        sql = sql +     "budget_ziel_id, ";
-        sql = sql +     "beschreibung, ";
-        sql = sql +     "betrag, ";
-        sql = sql +     "zahlungstag, ";
-        sql = sql +     "planungsmonat_versatz, ";
-        sql = sql +     "gueltig_ab, ";
-        sql = sql +     "gueltig_bis ";
-        sql = sql + "FROM Transaktion_Wiederkehrend";
-        sql = sql + "WHERE gueltig_bis <= CURRENT_DATE()";
+        sql = sql + "transaktion_wiederkehrend_id, ";
+        sql = sql + "transaktionsart_id, ";
+        sql = sql + "konto_id, ";
+        sql = sql + "konto_ziel_id, ";
+        sql = sql + "budget_id, ";
+        sql = sql + "budget_ziel_id, ";
+        sql = sql + "beschreibung, ";
+        sql = sql + "betrag, ";
+        sql = sql + "zahlungstag, ";
+        sql = sql + "planungsmonat_versatz, ";
+        sql = sql + "gueltig_ab, ";
+        sql = sql + "gueltig_bis ";
+        sql = sql + "FROM Transaktion_Wiederkehrend ";
+        sql = sql + "WHERE gueltig_ab <= CURRENT_DATE() ";
+        sql = sql + "AND (gueltig_bis >= CURRENT_DATE() OR gueltig_bis IS NULL)";
 
         List<TransaktionWiederkehrend> transaktionen = new ArrayList<>();
 
         try (PreparedStatement stmt = con.prepareStatement(sql))
         {
-            LOGGER.log(Level.FINE,"getAlleGueltige: Query Statement prepared.");
+            LOGGER.log(Level.FINE, "getAlleGueltige: Query Statement prepared.");
 
             try (ResultSet rs = stmt.executeQuery())
             {
@@ -107,10 +110,9 @@ public class TransaktionWiederkehrendRepository
             }
         }
 
-        LOGGER.log(Level.FINE,"getAlleGueltige: ResultSet retrieved successfully.");
+        LOGGER.log(Level.FINE, "getAlleGueltige: ResultSet retrieved successfully.");
         return transaktionen;
     }
-
 
     public boolean save(TransaktionWiederkehrend transaktion) throws SQLException
     {
@@ -129,36 +131,36 @@ public class TransaktionWiederkehrendRepository
     private boolean insert(TransaktionWiederkehrend transaktion, Connection con) throws SQLException
     {
         String sql = "INSERT INTO Transaktion_Wiederkehrend ";
-        sql = sql +     "( ";
-        sql = sql +         "transaktionsart_id, ";
-        sql = sql +         "konto_id, ";
-        sql = sql +         "konto_ziel_id, ";
-        sql = sql +         "budget_id, ";
-        sql = sql +         "budget_ziel_id, ";
-        sql = sql +         "beschreibung, ";
-        sql = sql +         "betrag, ";
-        sql = sql +         "zahlungstag, ";
-        sql = sql +         "planungsmonat_versatz, ";
-        sql = sql +         "gueltig_ab, ";
-        sql = sql +         "gueltig_bis ";
-        sql = sql +     ") ";
+        sql = sql + "( ";
+        sql = sql + "transaktionsart_id, ";
+        sql = sql + "konto_id, ";
+        sql = sql + "konto_ziel_id, ";
+        sql = sql + "budget_id, ";
+        sql = sql + "budget_ziel_id, ";
+        sql = sql + "beschreibung, ";
+        sql = sql + "betrag, ";
+        sql = sql + "zahlungstag, ";
+        sql = sql + "planungsmonat_versatz, ";
+        sql = sql + "gueltig_ab, ";
+        sql = sql + "gueltig_bis ";
+        sql = sql + ") ";
         sql = sql + "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)";
 
         try (PreparedStatement stmt = con.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS))
         {
             stmt.setInt(1, transaktion.getTransaktionsart().getId());
 
-            if (transaktion.getKonto() != null)     stmt.setInt(2, transaktion.getKonto().getId());
-            else                                    stmt.setNull(2, Types.INTEGER);
+            if (transaktion.getKonto() != null) stmt.setInt(2, transaktion.getKonto().getId());
+            else stmt.setNull(2, Types.INTEGER);
 
             if (transaktion.getKontoZiel() != null) stmt.setInt(3, transaktion.getKontoZiel().getId());
-            else                                    stmt.setNull(3, Types.INTEGER);
+            else stmt.setNull(3, Types.INTEGER);
 
-            if (transaktion.getBudget() != null)    stmt.setInt(4, transaktion.getBudget().getId());
-            else                                    stmt.setNull(4, Types.INTEGER);
+            if (transaktion.getBudget() != null) stmt.setInt(4, transaktion.getBudget().getId());
+            else stmt.setNull(4, Types.INTEGER);
 
-            if (transaktion.getBudgetZiel() != null)stmt.setInt(5, transaktion.getBudgetZiel().getId());
-            else                                    stmt.setNull(5, Types.INTEGER);
+            if (transaktion.getBudgetZiel() != null) stmt.setInt(5, transaktion.getBudgetZiel().getId());
+            else stmt.setNull(5, Types.INTEGER);
 
             stmt.setString(6, transaktion.getBeschreibung());
             stmt.setBigDecimal(7, transaktion.getBetrag());
@@ -166,10 +168,10 @@ public class TransaktionWiederkehrendRepository
             stmt.setInt(9, transaktion.getPlanungsmonatVersatz());
             stmt.setDate(10, java.sql.Date.valueOf(transaktion.getGueltigAb()));
 
-            if (transaktion.getGueltigBis() != null)stmt.setDate(11, java.sql.Date.valueOf(transaktion.getGueltigBis()));
-            else                                    stmt.setNull(11, Types.DATE);
+            if (transaktion.getGueltigBis() != null) stmt.setDate(11, java.sql.Date.valueOf(transaktion.getGueltigBis()));
+            else stmt.setNull(11, Types.DATE);
 
-            LOGGER.log(Level.FINE,"insert: Query Statement prepared.");
+            LOGGER.log(Level.FINE, "insert: Query Statement prepared.");
 
             int rc = stmt.executeUpdate();
             if (rc < 1) return false;
@@ -178,7 +180,7 @@ public class TransaktionWiederkehrendRepository
             {
                 if (rs.next())
                 {
-                    LOGGER.log(Level.FINE,"insert: Insert executed successfully.");
+                    LOGGER.log(Level.FINE, "insert: Insert executed successfully.");
                     transaktion.setId(rs.getInt(1));
                     return true;
                 }
@@ -190,35 +192,35 @@ public class TransaktionWiederkehrendRepository
     private boolean update(TransaktionWiederkehrend transaktion, Connection con) throws SQLException
     {
         String sql = "UPDATE Transaktion_Wiederkehrend ";
-        sql = sql +     "SET ";
-        sql = sql +         "transaktionsart_id = ?, ";
-        sql = sql +         "konto_id = ?, ";
-        sql = sql +         "konto_ziel_id = ?, ";
-        sql = sql +         "budget_id = ?, ";
-        sql = sql +         "budget_ziel_id = ?, ";
-        sql = sql +         "beschreibung = ?, ";
-        sql = sql +         "betrag = ?, ";
-        sql = sql +         "zahlungstag = ?, ";
-        sql = sql +         "planungsmonat_versatz = ?, ";
-        sql = sql +         "gueltig_ab = ?, ";
-        sql = sql +         "gueltig_bis = ? ";
+        sql = sql + "SET ";
+        sql = sql + "transaktionsart_id = ?, ";
+        sql = sql + "konto_id = ?, ";
+        sql = sql + "konto_ziel_id = ?, ";
+        sql = sql + "budget_id = ?, ";
+        sql = sql + "budget_ziel_id = ?, ";
+        sql = sql + "beschreibung = ?, ";
+        sql = sql + "betrag = ?, ";
+        sql = sql + "zahlungstag = ?, ";
+        sql = sql + "planungsmonat_versatz = ?, ";
+        sql = sql + "gueltig_ab = ?, ";
+        sql = sql + "gueltig_bis = ? ";
         sql = sql + "WHERE transaktion_wiederkehrend_id = ?";
 
         try (PreparedStatement stmt = con.prepareStatement(sql))
         {
             stmt.setInt(1, transaktion.getTransaktionsart().getId());
 
-            if (transaktion.getKonto() != null)     stmt.setInt(2, transaktion.getKonto().getId());
-            else                                    stmt.setNull(2, Types.INTEGER);
+            if (transaktion.getKonto() != null) stmt.setInt(2, transaktion.getKonto().getId());
+            else stmt.setNull(2, Types.INTEGER);
 
             if (transaktion.getKontoZiel() != null) stmt.setInt(3, transaktion.getKontoZiel().getId());
-            else                                    stmt.setNull(3, Types.INTEGER);
+            else stmt.setNull(3, Types.INTEGER);
 
-            if (transaktion.getBudget() != null)    stmt.setInt(4, transaktion.getBudget().getId());
-            else                                    stmt.setNull(4, Types.INTEGER);
+            if (transaktion.getBudget() != null) stmt.setInt(4, transaktion.getBudget().getId());
+            else stmt.setNull(4, Types.INTEGER);
 
-            if (transaktion.getBudgetZiel() != null)stmt.setInt(5, transaktion.getBudgetZiel().getId());
-            else                                    stmt.setNull(5, Types.INTEGER);
+            if (transaktion.getBudgetZiel() != null) stmt.setInt(5, transaktion.getBudgetZiel().getId());
+            else stmt.setNull(5, Types.INTEGER);
 
             stmt.setString(6, transaktion.getBeschreibung());
             stmt.setBigDecimal(7, transaktion.getBetrag());
@@ -226,21 +228,20 @@ public class TransaktionWiederkehrendRepository
             stmt.setInt(9, transaktion.getPlanungsmonatVersatz());
             stmt.setDate(10, java.sql.Date.valueOf(transaktion.getGueltigAb()));
 
-            if (transaktion.getGueltigBis() != null)stmt.setDate(11, java.sql.Date.valueOf(transaktion.getGueltigBis()));
-            else                                    stmt.setNull(11, Types.DATE);
+            if (transaktion.getGueltigBis() != null) stmt.setDate(11, java.sql.Date.valueOf(transaktion.getGueltigBis()));
+            else stmt.setNull(11, Types.DATE);
 
             stmt.setInt(12, transaktion.getId());
 
-            LOGGER.log(Level.FINE,"update: Query Statement prepared.");
+            LOGGER.log(Level.FINE, "update: Query Statement prepared.");
 
             int rc = stmt.executeUpdate();
             if (rc < 1) return false;
 
-            LOGGER.log(Level.FINE,"update: Update executed successfully.");
+            LOGGER.log(Level.FINE, "update: Update executed successfully.");
             return true;
         }
     }
-
 
     private TransaktionWiederkehrend mapResultSetToTransaktionWiederkehrend(ResultSet rs, Connection con) throws SQLException
     {
@@ -253,35 +254,19 @@ public class TransaktionWiederkehrendRepository
 
         // Konto laden, falls vorhanden
         int konto_id = rs.getInt("konto_id");
-        if (!rs.wasNull())
-        {
-            KontoRepository kontoRepository = new KontoRepository();
-            transaktion.setKonto(kontoRepository.getById(konto_id, con));
-        }
+        if (!rs.wasNull()) transaktion.setKonto(kontoRepository.getById(konto_id, con));
 
         // Zielkonto laden, falls vorhanden
         int konto_ziel_id = rs.getInt("konto_ziel_id");
-        if (!rs.wasNull())
-        {
-            KontoRepository kontoRepository = new KontoRepository();
-            transaktion.setKontoZiel(kontoRepository.getById(konto_ziel_id, con));
-        }
+        if (!rs.wasNull()) transaktion.setKontoZiel(kontoRepository.getById(konto_ziel_id, con));
 
         // Budget laden, falls vorhanden
         int budget_id = rs.getInt("budget_id");
-        if (!rs.wasNull())
-        {
-            BudgetRepository budgetRepository = new BudgetRepository();
-            transaktion.setBudget(budgetRepository.getById(budget_id, con));
-        }
+        if (!rs.wasNull()) transaktion.setBudget(budgetRepository.getById(budget_id, con));
 
         // Zielbudget laden, falls vorhanden
         int budget_ziel_id = rs.getInt("budget_ziel_id");
-        if (!rs.wasNull())
-        {
-            BudgetRepository budgetRepository = new BudgetRepository();
-            transaktion.setBudgetZiel(budgetRepository.getById(budget_ziel_id, con));
-        }
+        if (!rs.wasNull()) transaktion.setBudgetZiel(budgetRepository.getById(budget_ziel_id, con));
 
         transaktion.setBeschreibung(rs.getString("beschreibung"));
         transaktion.setBetrag(rs.getBigDecimal("betrag"));
