@@ -1,6 +1,7 @@
 package de.finanzen.api;
 
 import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.Set;
 
 import com.google.gson.Gson;
@@ -70,5 +71,43 @@ public class JSONConfig
 
         JsonElement wert = json.get(feld);
         if (!wert.isJsonPrimitive() || !wert.getAsJsonPrimitive().isBoolean()) throw new HttpException(400, "Das Feld " + feld + " muss ein Boolean sein.");
+    }
+
+    public static void validiereBigDecimal(JsonObject json, String feld, boolean nullable)
+    {
+        if (!json.has(feld)) return;
+
+        JsonElement wert = json.get(feld);
+        if (wert.isJsonNull() && nullable) return;
+
+        if (!wert.isJsonPrimitive() || !wert.getAsJsonPrimitive().isNumber()) throw new HttpException(400, "Das Feld " + feld + " muss eine Zahl sein.");
+
+        try
+        {
+            wert.getAsBigDecimal();
+        }
+        catch (NumberFormatException e)
+        {
+            throw new HttpException(400, "Ungültiger Zahlenwert: " + feld);
+        }
+    }
+
+    public static void validiereLocalDate(JsonObject json, String feld, boolean nullable)
+    {
+        if (!json.has(feld)) return;
+
+        JsonElement wert = json.get(feld);
+        if (wert.isJsonNull() && nullable) return;
+
+        validiereString(json, feld, false);
+
+        try
+        {
+            LocalDate.parse(wert.getAsString());
+        }
+        catch (DateTimeParseException e)
+        {
+            throw new HttpException(400, "Das Feld " + feld + " muss ein gültiges Datum im Format YYYY-MM-DD sein.");
+        }
     }
 }

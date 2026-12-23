@@ -20,6 +20,7 @@ public class KontoController implements HttpHandler
 {
     private final KontoService       kontoService;
     private static final Set<String> KONTO_FELDER = Set.of("name", "konto_art", "aktiv", "iban", "bic", "bank");
+    private static final String      BASIS_PFAD   = "/api/konten";
 
     public KontoController(KontoService kontoService)
     {
@@ -55,14 +56,14 @@ public class KontoController implements HttpHandler
     {
         String pfad = exchange.getRequestURI().getPath();
 
-        if (pfad.equals("/api/konten"))
+        if (pfad.equals(BASIS_PFAD))
         {
             List<Konto> konten = kontoService.getAlleAktiven();
             HttpResponse.sendJSON(exchange, 200, konten);
             return;
         }
 
-        int konto_id = HttpRequest.readId(exchange, "/api/konten");
+        int konto_id = HttpRequest.readId(exchange, BASIS_PFAD);
 
         Konto konto = kontoService.getById(konto_id);
         if (konto == null) throw new HttpException(404, "Konto nicht gefunden.");
@@ -72,7 +73,7 @@ public class KontoController implements HttpHandler
 
     private void handlePost(HttpExchange exchange) throws SQLException, IOException
     {
-        if (!exchange.getRequestURI().getPath().equals("/api/konten")) throw new HttpException(404, "Endpunkt nicht gefunden.");
+        if (!exchange.getRequestURI().getPath().equals(BASIS_PFAD)) throw new HttpException(404, "Endpunkt nicht gefunden.");
 
         JsonObject json = HttpRequest.readJSONObject(exchange);
         validiereJSONFelder(json, false);
@@ -87,7 +88,7 @@ public class KontoController implements HttpHandler
 
     private void handlePut(HttpExchange exchange) throws SQLException, IOException
     {
-        int konto_id = HttpRequest.readId(exchange, "/api/konten");
+        int konto_id = HttpRequest.readId(exchange, BASIS_PFAD);
 
         JsonObject json = HttpRequest.readJSONObject(exchange);
         validiereJSONFelder(json, true);
@@ -136,7 +137,7 @@ public class KontoController implements HttpHandler
 
     private void handleDelete(HttpExchange exchange) throws SQLException, IOException
     {
-        int konto_id = HttpRequest.readId(exchange, "/api/konten");
+        int konto_id = HttpRequest.readId(exchange, BASIS_PFAD);
 
         boolean erfolgreich = kontoService.deaktiviere(konto_id);
         if (!erfolgreich) throw new HttpException(500, "Konto konnte nicht deaktiviert werden.");

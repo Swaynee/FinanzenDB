@@ -7,11 +7,17 @@ import java.util.logging.Logger;
 import de.finanzen.api.HttpServerManager;
 import de.finanzen.controller.BudgetController;
 import de.finanzen.controller.KontoController;
+import de.finanzen.controller.NotizController;
+import de.finanzen.controller.TransaktionsartController;
 import de.finanzen.logging.LoggerConfig;
 import de.finanzen.repository.BudgetRepository;
 import de.finanzen.repository.KontoRepository;
+import de.finanzen.repository.NotizRepository;
+import de.finanzen.repository.TransaktionsartRepository;
 import de.finanzen.service.BudgetService;
 import de.finanzen.service.KontoService;
+import de.finanzen.service.NotizService;
+import de.finanzen.service.TransaktionsartService;
 
 public class Main
 {
@@ -32,9 +38,19 @@ public class Main
             BudgetService    budgetService    = new BudgetService(budgetRepository);
             BudgetController budgetController = new BudgetController(budgetService);
 
+            NotizRepository notizRepository = new NotizRepository();
+            NotizService    notizService    = new NotizService(notizRepository);
+            NotizController notizController = new NotizController(notizService);
+
+            TransaktionsartRepository transaktionsartRepository = new TransaktionsartRepository();
+            TransaktionsartService    transaktionsartService    = new TransaktionsartService(transaktionsartRepository);
+            TransaktionsartController transaktionsartController = new TransaktionsartController(transaktionsartService);
+
             HttpServerManager server = new HttpServerManager();
             server.registriereController("/api/konten", kontoController);
             server.registriereController("/api/budgets", budgetController);
+            server.registriereController("/api/notizen", notizController);
+            server.registriereController("/api/transaktionsarten", transaktionsartController);
 
             Runtime.getRuntime().addShutdownHook(new Thread(server::stop));
             server.start();

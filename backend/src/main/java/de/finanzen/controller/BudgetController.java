@@ -19,9 +19,9 @@ import de.finanzen.service.BudgetService;
 
 public class BudgetController implements HttpHandler
 {
-    private final BudgetService budgetService;
-
+    private final BudgetService      budgetService;
     private static final Set<String> BUDGET_FELDER = Set.of("name", "aktiv");
+    private static final String      BASIS_PFAD    = "/api/budgets";
 
     public BudgetController(BudgetService budgetService)
     {
@@ -56,14 +56,14 @@ public class BudgetController implements HttpHandler
     {
         String pfad = exchange.getRequestURI().getPath();
 
-        if (pfad.equals("/api/budgets"))
+        if (pfad.equals(BASIS_PFAD))
         {
             List<Budget> budgets = budgetService.getAlleAktiven();
             HttpResponse.sendJSON(exchange, 200, budgets);
             return;
         }
 
-        int budget_id = HttpRequest.readId(exchange, "/api/budgets");
+        int budget_id = HttpRequest.readId(exchange, BASIS_PFAD);
 
         Budget budget = budgetService.getById(budget_id);
 
@@ -74,7 +74,7 @@ public class BudgetController implements HttpHandler
 
     private void handlePost(HttpExchange exchange) throws SQLException, IOException
     {
-        if (!exchange.getRequestURI().getPath().equals("/api/budgets")) throw new HttpException(404, "Endpunkt nicht gefunden.");
+        if (!exchange.getRequestURI().getPath().equals(BASIS_PFAD)) throw new HttpException(404, "Endpunkt nicht gefunden.");
 
         JsonObject json = HttpRequest.readJSONObject(exchange);
 
@@ -91,7 +91,7 @@ public class BudgetController implements HttpHandler
 
     private void handlePut(HttpExchange exchange) throws SQLException, IOException
     {
-        int budget_id = HttpRequest.readId(exchange, "/api/budgets");
+        int budget_id = HttpRequest.readId(exchange, BASIS_PFAD);
 
         JsonObject json = HttpRequest.readJSONObject(exchange);
 
@@ -107,7 +107,7 @@ public class BudgetController implements HttpHandler
 
     private void handleDelete(HttpExchange exchange) throws SQLException, IOException
     {
-        int budget_id = HttpRequest.readId(exchange, "/api/budgets");
+        int budget_id = HttpRequest.readId(exchange, BASIS_PFAD);
 
         if (!budgetService.deaktiviere(budget_id)) throw new HttpException(500, "Budget konnte nicht deaktiviert werden.");
 

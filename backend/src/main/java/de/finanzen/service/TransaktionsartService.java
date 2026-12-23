@@ -6,6 +6,8 @@ import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
+import de.finanzen.exception.EntityNotFoundException;
+import de.finanzen.exception.ValidationException;
 import de.finanzen.model.Transaktionsart;
 import de.finanzen.repository.TransaktionsartRepository;
 
@@ -26,7 +28,7 @@ public class TransaktionsartService
 
     public Transaktionsart getById(int transaktionsart_id) throws SQLException
     {
-        if (transaktionsart_id <= 0) throw new IllegalArgumentException("Die Transaktionsart-ID muss größer als 0 sein.");
+        if (transaktionsart_id <= 0) throw new ValidationException("Die Transaktionsart-ID muss größer als 0 sein.");
         return transaktionsartRepository.getById(transaktionsart_id);
     }
 
@@ -34,7 +36,7 @@ public class TransaktionsartService
     {
         validiere(transaktionsart);
 
-        if (transaktionsart.getId() != 0) throw new IllegalArgumentException("Eine neue Transaktionsart darf noch keine ID besitzen.");
+        if (transaktionsart.getId() != 0) throw new ValidationException("Eine neue Transaktionsart darf noch keine ID besitzen.");
 
         boolean erfolgreich = transaktionsartRepository.save(transaktionsart);
         if (erfolgreich) LOGGER.log(Level.INFO, "Transaktionsart erstellt: {0}", transaktionsart.getId());
@@ -45,10 +47,10 @@ public class TransaktionsartService
     {
         validiere(transaktionsart);
 
-        if (transaktionsart.getId() <= 0) throw new IllegalArgumentException("Die Transaktionsart besitzt keine gültige ID.");
+        if (transaktionsart.getId() <= 0) throw new ValidationException("Die Transaktionsart besitzt keine gültige ID.");
 
         Transaktionsart vorhanden = transaktionsartRepository.getById(transaktionsart.getId());
-        if (vorhanden == null) return false;
+        if (vorhanden == null) throw new EntityNotFoundException("Transaktionsart nicht gefunden.");
 
         boolean erfolgreich = transaktionsartRepository.save(transaktionsart);
         if (erfolgreich) LOGGER.log(Level.INFO, "Transaktionsart aktualisiert: {0}", transaktionsart.getId());
@@ -57,7 +59,7 @@ public class TransaktionsartService
 
     private void validiere(Transaktionsart transaktionsart)
     {
-        if (transaktionsart == null)                                                          throw new IllegalArgumentException("Die Transaktionsart darf nicht null sein.");
-        if (transaktionsart.getName() == null || transaktionsart.getName().trim().isEmpty())  throw new IllegalArgumentException("Der Transaktionsartname darf nicht leer sein.");
+        if (transaktionsart == null)                                                          throw new ValidationException("Die Transaktionsart darf nicht null sein.");
+        if (transaktionsart.getName() == null || transaktionsart.getName().trim().isEmpty())  throw new ValidationException("Der Transaktionsartname darf nicht leer sein.");
     }
 }

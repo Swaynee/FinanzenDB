@@ -5,13 +5,15 @@ import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
+import de.finanzen.exception.EntityNotFoundException;
+import de.finanzen.exception.ValidationException;
 import de.finanzen.model.Notiz;
 import de.finanzen.repository.NotizRepository;
 
 public class NotizService
 {
-    private static final Logger     LOGGER = Logger.getLogger(NotizService.class.getName());
-    private final NotizRepository   notizRepository;
+    private static final Logger   LOGGER = Logger.getLogger(NotizService.class.getName());
+    private final NotizRepository notizRepository;
 
     public NotizService(NotizRepository notizRepository)
     {
@@ -25,7 +27,7 @@ public class NotizService
 
     public Notiz getById(int notiz_id) throws SQLException
     {
-        if (notiz_id <= 0) throw new IllegalArgumentException("Die Notiz-ID muss größer als 0 sein.");
+        if (notiz_id <= 0) throw new ValidationException("Die Notiz-ID muss größer als 0 sein.");
         return notizRepository.getById(notiz_id);
     }
 
@@ -33,10 +35,10 @@ public class NotizService
     {
         validiere(notiz);
 
-        if (notiz.getId() != 0) throw new IllegalArgumentException("Eine neue Notiz darf noch keine ID besitzen.");
+        if (notiz.getId() != 0) throw new ValidationException("Eine neue Notiz darf noch keine ID besitzen.");
 
         boolean erfolgreich = notizRepository.save(notiz);
-        if (erfolgreich) LOGGER.log(Level.INFO,"Notiz erstellt: {0]",notiz.getId());
+        if (erfolgreich) LOGGER.log(Level.INFO, "Notiz erstellt: {0}", notiz.getId());
         return erfolgreich;
     }
 
@@ -44,22 +46,23 @@ public class NotizService
     {
         validiere(notiz);
 
-        if (notiz.getId() <= 0) throw new IllegalArgumentException("Die Notiz besitzt keine gültige ID.");
+        if (notiz.getId() <= 0) throw new ValidationException("Die Notiz besitzt keine gültige ID.");
 
         Notiz vorhanden = notizRepository.getById(notiz.getId());
 
-        if (vorhanden == null) return false;
+        if (vorhanden == null) throw new EntityNotFoundException("Notiz nicht gefunden.");
 
         boolean erfolgreich = notizRepository.save(notiz);
         if (erfolgreich) LOGGER.log(Level.INFO, "Notiz aktualisiert: {0}", notiz.getId());
         return erfolgreich;
     }
 
-    public boolean loesche(Notiz notiz) throws SQLException
+    public boolean loesche(int notiz_id) throws SQLException
     {
-        if (notiz == null)      throw new IllegalArgumentException("Die Notiz darf nicht null sein.");
-        if (notiz.getId() <= 0) throw new IllegalArgumentException("Die Notiz besitzt keine gültige ID.");
-        if (notiz.istGeloescht()) return false;
+        Notiz notiz = getById(notiz_id);
+
+        if (notiz == null) throw new EntityNotFoundException("Notiz nicht gefunden.");
+        if (notiz.istGeloescht()) return true;
 
         boolean erfolgreich = notizRepository.delete(notiz);
         if (erfolgreich) LOGGER.log(Level.INFO, "Notiz geloescht: {0}", notiz.getId());
@@ -68,7 +71,7 @@ public class NotizService
 
     private void validiere(Notiz notiz)
     {
-        if (notiz == null) throw new IllegalArgumentException("Die Notiz darf nicht null sein.");
-        if (notiz.getText() == null || notiz.getText().trim().isEmpty()) throw new IllegalArgumentException("Der Notiztext darf nicht leer sein.");
+        if (notiz == null) throw new ValidationException("Die Notiz darf nicht null sein.");
+        if (notiz.getText() == null || notiz.getText().trim().isEmpty()) throw new ValidationException("Der Notiztext darf nicht leer sein.");
     }
 }

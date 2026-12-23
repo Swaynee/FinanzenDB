@@ -34,6 +34,6 @@ public class Notiz
     @Override 
     public String toString() 
     {
-        return "Konto [notiz_id=" + notiz_id + ", text=" + text + ", betrag=" + betrag.toString() + ", faellig=" + faellig + ", geloescht=" + geloescht + "]";
+        return "Notiz [notiz_id=" + notiz_id + ", text=" + text + ", betrag=" + betrag + ", faellig=" + faellig + ", geloescht=" + geloescht + "]";
     }
 }
