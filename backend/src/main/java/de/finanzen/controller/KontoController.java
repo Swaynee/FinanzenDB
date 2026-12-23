@@ -16,7 +16,6 @@ import de.finanzen.api.HttpResponse;
 import de.finanzen.api.JSONConfig;
 import de.finanzen.model.Konto;
 import de.finanzen.service.KontoService;
-import de.finanzen.service.ServiceException;
 
 public class KontoController implements HttpHandler
 {
@@ -38,10 +37,11 @@ public class KontoController implements HttpHandler
                 case "GET" -> handleGet(exchange);
                 case "POST" -> handlePost(exchange);
                 case "PUT" -> handlePut(exchange);
-                case "PATCH" -> handlePatch(exchange);
+                //case "PATCH" -> handlePatch(exchange);
                 case "DELETE" -> handleDelete(exchange);
                 default -> {
-                    exchange.getResponseHeaders().set("Allow", "GET, POST, PUT, PATCH, DELETE");
+                    //exchange.getResponseHeaders().set("Allow", "GET, POST, PUT, PATCH, DELETE");
+                    exchange.getResponseHeaders().set("Allow", "GET, POST, PUT, DELETE");
                     throw new HttpException(405, "HTTP-Methode nicht erlaubt");
                 }
             }
@@ -119,7 +119,7 @@ public class KontoController implements HttpHandler
         HttpResponse.sendJSON(exchange, 200, konto);
     }
 
-    private void handlePatch(HttpExchange exchange) throws SQLException, IOException
+/*     private void handlePatch(HttpExchange exchange) throws SQLException, IOException
     {
         int konto_id = getKontoId(exchange);
 
@@ -150,7 +150,7 @@ public class KontoController implements HttpHandler
         if (!erfolgreich) throw new HttpException(500, "Konto konnte nicht aktualisiert werden.");
 
         HttpResponse.sendJSON(exchange, 200, konto);
-    }
+    } */
 
     private void handleDelete(HttpExchange exchange) throws SQLException, IOException
     {
