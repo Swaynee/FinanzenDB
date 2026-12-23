@@ -30,7 +30,7 @@ public class BudgetRepository
     {
         String sql = "SELECT ";
         sql =  sql +    "budget_id, ";
-        sql =  sql +    "name ";
+        sql =  sql +    "name, ";
         sql =  sql +    "aktiv ";
         sql =  sql + "FROM budget ";
         sql =  sql + "WHERE budget_id = ?";
@@ -64,7 +64,7 @@ public class BudgetRepository
     {
         String sql = "SELECT ";
         sql =  sql +    "budget_id, ";
-        sql =  sql +    "name ";
+        sql =  sql +    "name, ";
         sql =  sql +    "aktiv ";
         sql =  sql + "FROM budget";
         sql =  sql + "WHERE aktiv = 1";
@@ -106,11 +106,12 @@ public class BudgetRepository
         sql =  sql +        "name, ";
         sql =  sql +        "aktiv ";
         sql =  sql +    ") ";
-        sql =  sql + "VALUES (?)";
+        sql =  sql + "VALUES (?, ?)";
 
         try (PreparedStatement   stmt    = con.prepareStatement(sql, Statement.RETURN_GENERATED_KEYS))
         {
             stmt.setString(1, budget.getName());
+            stmt.setBoolean(2, budget.istAktiv());
             LOGGER.log(Level.FINE,"insert: Query Statement prepared.");
 
             int rc = stmt.executeUpdate();  // enthält die Anzahl der betroffenen Zeilen
@@ -133,14 +134,15 @@ public class BudgetRepository
     {
         String sql = "UPDATE budget ";
         sql =  sql +    "SET ";
-        sql =  sql +        "name = ? ";
-        sql =  sql +        "aktiv = ?, ";
+        sql =  sql +        "name = ?, ";
+        sql =  sql +        "aktiv = ? ";
         sql =  sql + "WHERE budget_id = ?";
 
         try (PreparedStatement   stmt    = con.prepareStatement(sql))
         {
             stmt.setString(1, budget.getName());
             stmt.setInt(2, budget.getId());
+            stmt.setBoolean(3, budget.istAktiv());
             LOGGER.log(Level.FINE,"update: Query Statement prepared.");
 
             int rc = stmt.executeUpdate();  // enthält die Anzahl der betroffenen Zeilen
