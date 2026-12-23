@@ -13,7 +13,7 @@ public class Transaktion
     private LocalDate       datum;
 
     /// planungsmonat, um differenzen des monats in dem abgebucht wird auszugleichen
-    /// z.B. Strom für September wird erst am 3.Oktober abgebucht -> planungsmonat september, buchungstag 03.10. 
+    /// z.B. Strom für September wird erst am 2.Oktober abgebucht -> planungsmonat september, buchungstag 02.10. 
     private LocalDate       planungsmonat;
     private String          beschreibung;
 

@@ -8,15 +8,18 @@ import de.finanzen.api.HttpServerManager;
 import de.finanzen.controller.BudgetController;
 import de.finanzen.controller.KontoController;
 import de.finanzen.controller.NotizController;
+import de.finanzen.controller.TransaktionWiederkehrendController;
 import de.finanzen.controller.TransaktionsartController;
 import de.finanzen.logging.LoggerConfig;
 import de.finanzen.repository.BudgetRepository;
 import de.finanzen.repository.KontoRepository;
 import de.finanzen.repository.NotizRepository;
+import de.finanzen.repository.TransaktionWiederkehrendRepository;
 import de.finanzen.repository.TransaktionsartRepository;
 import de.finanzen.service.BudgetService;
 import de.finanzen.service.KontoService;
 import de.finanzen.service.NotizService;
+import de.finanzen.service.TransaktionWiederkehrendService;
 import de.finanzen.service.TransaktionsartService;
 
 public class Main
@@ -46,11 +49,16 @@ public class Main
             TransaktionsartService    transaktionsartService    = new TransaktionsartService(transaktionsartRepository);
             TransaktionsartController transaktionsartController = new TransaktionsartController(transaktionsartService);
 
+            TransaktionWiederkehrendRepository transaktionWiederkehrendRepository = new TransaktionWiederkehrendRepository(transaktionsartRepository, kontoRepository, budgetRepository);
+            TransaktionWiederkehrendService    transaktionWiederkehrendService    = new TransaktionWiederkehrendService(transaktionWiederkehrendRepository);
+            TransaktionWiederkehrendController transaktionWiederkehrendController = new TransaktionWiederkehrendController(transaktionWiederkehrendService);
+
             HttpServerManager server = new HttpServerManager();
             server.registriereController("/api/konten", kontoController);
             server.registriereController("/api/budgets", budgetController);
             server.registriereController("/api/notizen", notizController);
             server.registriereController("/api/transaktionsarten", transaktionsartController);
+            server.registriereController("/api/wiederkehrend", transaktionWiederkehrendController);
 
             Runtime.getRuntime().addShutdownHook(new Thread(server::stop));
             server.start();
