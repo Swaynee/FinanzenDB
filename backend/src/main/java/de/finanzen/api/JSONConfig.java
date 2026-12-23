@@ -110,4 +110,36 @@ public class JSONConfig
             throw new HttpException(400, "Das Feld " + feld + " muss ein gültiges Datum im Format YYYY-MM-DD sein.");
         }
     }
+
+    public static void validiereInteger(JsonObject json, String feld)
+    {
+        if (!json.has(feld) || json.get(feld).isJsonNull()) throw new HttpException(400, feld + " darf nicht leer sein.");
+        if (!json.get(feld).isJsonPrimitive() || !json.get(feld).getAsJsonPrimitive().isNumber()) throw new HttpException(400, feld + " muss eine Ganzzahl sein.");
+
+        try
+        {
+            json.get(feld).getAsBigDecimal().intValueExact();
+        }
+        catch (ArithmeticException | NumberFormatException e)
+        {
+            throw new HttpException(400, feld + " muss eine gültige Ganzzahl sein.");
+        }
+    }
+
+    public static void validiereReferenz(JsonObject json, String feld, String idFeld, boolean nullable)
+    {
+        if (!json.has(feld) || json.get(feld).isJsonNull())
+        {
+            if (!nullable) throw new HttpException(400, feld + " darf nicht leer sein.");
+            return;
+        }
+
+        if (!json.get(feld).isJsonObject()) throw new HttpException(400, feld + " muss ein JSON-Objekt sein.");
+
+        JsonObject referenz = json.getAsJsonObject(feld);
+        validiereErlaubteFelder(referenz, Set.of(idFeld));
+        validiereInteger(referenz, idFeld);
+
+        if (referenz.get(idFeld).getAsInt() <= 0) throw new HttpException(400, idFeld + " muss größer als 0 sein.");
+    }
 }
