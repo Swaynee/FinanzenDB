@@ -32,4 +32,9 @@ public class HttpResponse
     }
 
     private record ErrorResponse(String meldung) {}
+
+    public static void sendNoContent(HttpExchange exchange) throws IOException
+    {
+        exchange.sendResponseHeaders(204, -1);
+    }
 }

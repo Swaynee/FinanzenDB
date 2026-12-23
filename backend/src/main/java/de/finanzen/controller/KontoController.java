@@ -3,19 +3,25 @@ package de.finanzen.controller;
 import java.io.IOException;
 import java.sql.SQLException;
 import java.util.List;
+import java.util.Set;
 
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
 
 import de.finanzen.api.HttpException;
 import de.finanzen.api.HttpRequest;
 import de.finanzen.api.HttpResponse;
+import de.finanzen.api.JSONConfig;
 import de.finanzen.model.Konto;
 import de.finanzen.service.KontoService;
+import de.finanzen.service.ServiceException;
 
 public class KontoController implements HttpHandler
 {
     private final KontoService kontoService;
+    private static final Set<String> KONTO_FELDER = Set.of("name", "konto_art", "aktiv", "iban", "bic", "bank");
 
     public KontoController(KontoService kontoService)
     {
@@ -69,7 +75,10 @@ public class KontoController implements HttpHandler
     {
         if (!exchange.getRequestURI().getPath().equals("/api/konten")) throw new HttpException(404, "Endpunkt nicht gefunden.");
 
-        Konto konto = HttpRequest.readJson(exchange, Konto.class);
+        JsonObject json = HttpRequest.readJSONObject(exchange);
+        validiereJSONFelder(json, false);
+        Konto konto = JSONConfig.getGson().fromJson(json, Konto.class);
+
         boolean erfolgreich;
         try
         {
@@ -87,9 +96,11 @@ public class KontoController implements HttpHandler
     private void handlePut(HttpExchange exchange) throws SQLException, IOException
     {
         int konto_id = getKontoId(exchange);
-        Konto konto = HttpRequest.readJson(exchange, Konto.class);
-        if ((konto.getId() != 0) && konto.getId() != konto_id) throw new HttpException(400, "Konto-ID stimmt nicht mit der URL überein.");
+        
+        JsonObject json = HttpRequest.readJSONObject(exchange);
+        validiereJSONFelder(json, true);
 
+        Konto konto = JSONConfig.getGson().fromJson(json, Konto.class);
         konto.setId(konto_id);
 
         boolean erfolgreich;
@@ -108,14 +119,47 @@ public class KontoController implements HttpHandler
         HttpResponse.sendJSON(exchange, 200, konto);
     }
 
-    private void handlePatch(HttpExchange exchange)
+    private void handlePatch(HttpExchange exchange) throws SQLException, IOException
     {
-        throw new UnsupportedOperationException("Not supported yet.");
+        int konto_id = getKontoId(exchange);
+
+        JsonObject aenderungen = HttpRequest.readJSONObject(exchange);
+        if (aenderungen.isEmpty()) throw new HttpException(400, "Es wurden keine Änderungen übermittelt.");
+        validiereJSONFelder(aenderungen, false);
+
+        Konto vorhanden = kontoService.getById(konto_id);
+        if (vorhanden == null) throw new ServiceException("Konto nicht gefunden.");
+
+        JsonObject json = JSONConfig.getGson().toJsonTree(vorhanden).getAsJsonObject();
+
+        for (String feld : aenderungen.keySet()) json.add(feld, aenderungen.get(feld));
+
+        Konto konto = JSONConfig.getGson().fromJson(json, Konto.class);
+
+        boolean erfolgreich;
+        
+        try
+        {
+            erfolgreich = kontoService.aktualisiere(konto);
+        }
+        catch (IllegalArgumentException e)
+        {
+            throw new HttpException(400, e.getMessage(), e);
+        }
+
+        if (!erfolgreich) throw new HttpException(500, "Konto konnte nicht aktualisiert werden.");
+
+        HttpResponse.sendJSON(exchange, 200, konto);
     }
 
-    private void handleDelete(HttpExchange exchange)
+    private void handleDelete(HttpExchange exchange) throws SQLException, IOException
     {
-        throw new UnsupportedOperationException("Not supported yet.");
+        int konto_id = getKontoId(exchange);
+
+        boolean erfolgreich = kontoService.deaktiviere(konto_id);
+        if (!erfolgreich) throw new HttpException(500, "Konto konnte nicht deaktiviert werden.");
+
+        HttpResponse.sendNoContent(exchange);
     }
 
     private int getKontoId(HttpExchange exchange)
@@ -143,4 +187,22 @@ public class KontoController implements HttpHandler
         return konto_id;
     }
 
+    private void validiereJSONFelder(JsonObject json, boolean vollstaendig)
+    {
+        for (String feld : json.keySet()) if (!KONTO_FELDER.contains(feld)) throw new HttpException(400, "Unzulässiges Feld: " + feld);
+        if (vollstaendig) for (String feld : KONTO_FELDER) if (!json.has(feld)) throw new HttpException(400, "Fehlendes Feld: " + feld);
+
+        if (json.has("aktiv")) 
+        {
+            JsonElement wert = json.get("aktiv");
+            if (!wert.isJsonPrimitive() || !wert.getAsJsonPrimitive().isBoolean()) throw new HttpException(400, "Das Feld aktiv muss ein Boolean sein.");
+        }
+
+        for (String feld : KONTO_FELDER)
+        {
+            if (feld.equals("aktiv") || !json.has(feld)) continue;
+            JsonElement wert = json.get(feld);
+            if (!wert.isJsonNull() && (!wert.isJsonPrimitive() || !wert.getAsJsonPrimitive().isString())) throw new HttpException(400, "Das Feld "+ feld+" muss ein String sein.");
+        }
+    }
 }

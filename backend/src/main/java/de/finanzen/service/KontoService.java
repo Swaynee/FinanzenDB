@@ -59,8 +59,8 @@ public class KontoService
     {
         Konto konto = getById(konto_id);
 
-        if (konto == null) throw new ServiceException("Das Konto konnte nicht geöffnet werden.");
-        if (!konto.istAktiv()) throw new ServiceException("Das Konto ist bereits inaktiv.");
+        if (konto == null) throw new ServiceException("Das Konto wurde nicht gefunden.");
+        if (!konto.istAktiv()) return true;
 
         boolean erfolgreich = kontoRepository.delete(konto);
         if (erfolgreich) LOGGER.log(Level.INFO, "Konto deaktiviert: {0}", konto_id);
