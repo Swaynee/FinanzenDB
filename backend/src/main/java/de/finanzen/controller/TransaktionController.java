@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
@@ -14,7 +15,6 @@ import com.sun.net.httpserver.HttpHandler;
 import de.finanzen.api.HttpRequest;
 import de.finanzen.api.HttpResponse;
 import de.finanzen.api.JSONConfig;
-import de.finanzen.exception.EntityNotFoundException;
 import de.finanzen.exception.HttpException;
 import de.finanzen.model.Buchung;
 import de.finanzen.model.BudgetBuchung;
@@ -71,17 +71,14 @@ public class TransaktionController implements HttpHandler
 
         if (pfad.equals(BASIS_PFAD))
         {
-            HttpResponse.sendJSON(exchange, 200, transaktionService.getAlle());
+            HttpResponse.sendJSON(exchange, 200, finanzenService.getAlleTransaktionenMitBuchungen());
             return;
         }
 
         long id = HttpRequest.readLongId(exchange, BASIS_PFAD);
-        Transaktion transaktion = transaktionService.getById(id);
-        if (transaktion == null) throw new EntityNotFoundException("Transaktion nicht gefunden.");
 
-        HttpResponse.sendJSON(exchange, 200, transaktion);
+        HttpResponse.sendJSON(exchange, 200, finanzenService.getTransaktionMitBuchungen(id));
     }
-
 
     private void handlePost(HttpExchange exchange) throws SQLException, IOException
     {
@@ -105,15 +102,30 @@ public class TransaktionController implements HttpHandler
         boolean erfolgreich = finanzenService.erstelleTransaktion(transaktion,buchungen,budgetBuchungen);
         if (!erfolgreich) throw new HttpException(500, "Transaktion konnte nicht erstellt werden.");
 
-        transaktion = transaktionService.getById(transaktion.getId());
+        long id = transaktion.getId();
 
-        exchange.getResponseHeaders().set("Location", BASIS_PFAD + "/" + transaktion.getId());
+        exchange.getResponseHeaders().set("Location", BASIS_PFAD + "/" + id);
 
-        HttpResponse.sendJSON(exchange, 201, transaktion);
+        HttpResponse.sendJSON(exchange, 201, finanzenService.getTransaktionMitBuchungen(id));
     }
 
-    private void handlePut(HttpExchange exchange) {
-        throw new UnsupportedOperationException("Not supported yet.");
+    private void handlePut(HttpExchange exchange) throws SQLException, IOException
+    {
+        long id = HttpRequest.readLongId(exchange, BASIS_PFAD);
+
+        JsonObject json = HttpRequest.readJSONObject(exchange);
+        validiereRequest(json);
+
+        Transaktion transaktion = JSONConfig.getGson().fromJson(json.getAsJsonObject("transaktion"), Transaktion.class);
+        List<Buchung> buchungen = Arrays.asList(JSONConfig.getGson().fromJson(json.getAsJsonArray("buchungen"), Buchung[].class));
+        List<BudgetBuchung> budgetBuchungen = Arrays.asList(JSONConfig.getGson().fromJson(json.getAsJsonArray("budgetBuchungen"), BudgetBuchung[].class));
+
+        transaktion.setId(id);
+
+        boolean erfolgreich = finanzenService.aktualisiereTransaktion(transaktion, buchungen, budgetBuchungen);
+        if (!erfolgreich) throw new HttpException(500, "Transaktion konnte nicht aktualisiert werden.");
+
+        HttpResponse.sendJSON(exchange, 200, finanzenService.getTransaktionMitBuchungen(id));
     }
 
     private void handleDelete(HttpExchange exchange) throws SQLException, IOException
@@ -153,6 +165,34 @@ public class TransaktionController implements HttpHandler
         JSONConfig.validiereLocalDate(transaktion, "planungsmonat", false);
 
         JSONConfig.validiereReferenz(transaktion, "transaktionsart", "transaktionsart_id", false);
-    }
+
+        for (JsonElement element : json.getAsJsonArray("buchungen"))
+        {
+            if (!element.isJsonObject()) throw new HttpException(400, "Eine Buchung muss ein JSON-Objekt sein.");
+
+            JsonObject buchung = element.getAsJsonObject();
+
+            JSONConfig.validiereErlaubteFelder(buchung, BUCHUNG_FELDER);
+            JSONConfig.validierePflichtfelder(buchung, Set.of("konto", "betrag"));
+
+            JSONConfig.validiereLong(buchung, "buchung_id");
+            JSONConfig.validiereReferenz(buchung, "konto", "konto_id", false);
+            JSONConfig.validiereBigDecimal(buchung, "betrag", false);
+        }
+
+        for (JsonElement element : json.getAsJsonArray("budgetBuchungen"))
+        {
+            if (!element.isJsonObject()) throw new HttpException(400, "Eine Budgetbuchung muss ein JSON-Objekt sein.");
+
+            JsonObject budgetBuchung = element.getAsJsonObject();
+
+            JSONConfig.validiereErlaubteFelder(budgetBuchung, BUDGET_BUCHUNG_FELDER);
+            JSONConfig.validierePflichtfelder(budgetBuchung, Set.of("budget", "betrag"));
+
+            JSONConfig.validiereLong(budgetBuchung, "budget_buchung_id");
+            JSONConfig.validiereReferenz(budgetBuchung, "budget", "budget_id", false);
+            JSONConfig.validiereBigDecimal(budgetBuchung, "betrag", false);
+        }
+            }
 
 }

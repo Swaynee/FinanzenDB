@@ -3,8 +3,10 @@ package de.finanzen.service;
 import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.SQLException;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.logging.Level;
 import java.util.logging.Logger;
@@ -161,6 +163,7 @@ public class FinanzenService
     }
 
 
+    
     public boolean kontenUmbuchen(Transaktion transaktion, BigDecimal betrag, Konto quellKonto, Konto zielKonto) throws SQLException
     {
         try (DatabaseTransaction tr = new DatabaseTransaction())
@@ -345,4 +348,22 @@ public class FinanzenService
         }
     }
 
+    public Map<String, Object> getTransaktionMitBuchungen(long transaktion_id) throws SQLException
+    {
+        Transaktion transaktion = transaktionService.getById(transaktion_id);
+        if (transaktion == null) throw new EntityNotFoundException("Transaktion nicht gefunden.");
+
+        return Map.of("transaktion", transaktion, "buchungen", buchungService.getByTransaktionId(transaktion_id), "budgetBuchungen", budgetBuchungService.getByTransaktionId(transaktion_id));
+    }
+
+    public List<Map<String, Object>> getAlleTransaktionenMitBuchungen() throws SQLException
+    {
+        List<Map<String, Object>> ergebnis = new ArrayList<>();
+
+        for (Transaktion transaktion : transaktionService.getAlle())
+        {
+            ergebnis.add(Map.of("transaktion", transaktion, "buchungen", buchungService.getByTransaktionId(transaktion.getId()), "budgetBuchungen", budgetBuchungService.getByTransaktionId(transaktion.getId())));
+        }
+        return ergebnis;
+    }
 }
