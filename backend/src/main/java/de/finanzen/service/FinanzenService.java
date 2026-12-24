@@ -67,6 +67,21 @@ public class FinanzenService
         }
     }
 
+    public boolean aktualisiereTransaktion(Transaktion transaktion, List<Buchung> buchungen,List<BudgetBuchung> budgetBuchungen) throws SQLException 
+    {
+        return false;
+    }
+
+    public Transaktion getTransaktionMitBuchungen(long transaktion_id) 
+    {
+        return null;
+    }
+
+    public List<Transaktion> getAlleTransaktionenMitBuchungen(long transaktion_id) 
+    {
+        return null;
+    }
+
 
     public boolean kontenUmbuchen(Transaktion transaktion, BigDecimal betrag, Konto quellKonto, Konto zielKonto) throws SQLException
     {

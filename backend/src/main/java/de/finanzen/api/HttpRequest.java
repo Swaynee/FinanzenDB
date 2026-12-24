@@ -79,4 +79,26 @@ public class HttpRequest
 
         return id;
     }
+
+    public static long readLongId(HttpExchange exchange, String basisPfad)
+    {
+        String pfad = exchange.getRequestURI().getPath();
+
+        if (!pfad.startsWith(basisPfad + "/")) throw new HttpException(404, "Endpunkt nicht gefunden.");
+
+        String idString = pfad.substring(basisPfad.length() + 1);
+
+        if (!idString.matches("[0-9]+")) throw new HttpException(404, "Endpunkt nicht gefunden.");
+
+        try
+        {
+            long id = Long.parseLong(idString);
+            if (id <= 0) throw new HttpException(400, "Ungültige ID.");
+            return id;
+        }
+        catch (NumberFormatException e)
+        {
+            throw new HttpException(400, "Ungültige ID.");
+        }
+    }
 }
