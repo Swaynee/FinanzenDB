@@ -77,6 +77,8 @@ public class TransaktionWiederkehrendController implements HttpHandler
         TransaktionWiederkehrend transaktion = JSONConfig.getGson().fromJson(json, TransaktionWiederkehrend.class);
         if (!transaktionWiederkehrendService.erstelle(transaktion)) throw new HttpException(500, "Wiederkehrende Transaktion konnte nicht erstellt werden.");
 
+        transaktion = transaktionWiederkehrendService.getById(transaktion.getId());
+
         exchange.getResponseHeaders().set("Location", BASIS_PFAD + "/" + transaktion.getId());
 
         HttpResponse.sendJSON(exchange, 201, transaktion);
@@ -92,6 +94,8 @@ public class TransaktionWiederkehrendController implements HttpHandler
         TransaktionWiederkehrend transaktion = JSONConfig.getGson().fromJson(json, TransaktionWiederkehrend.class);
         transaktion.setId(id);
         if (!transaktionWiederkehrendService.aktualisiere(transaktion)) throw new HttpException(500, "Wiederkehrende Transaktion konnte nicht aktualisiert werden.");
+
+        transaktion = transaktionWiederkehrendService.getById(transaktion.getId());
 
         HttpResponse.sendJSON(exchange, 200, transaktion);
     }
