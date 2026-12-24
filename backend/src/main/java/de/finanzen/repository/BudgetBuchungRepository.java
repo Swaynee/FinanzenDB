@@ -197,6 +197,53 @@ public class BudgetBuchungRepository
         }
     }
 
+    public List<BudgetBuchung> getByTransaktionId(long transaktion_id) throws SQLException
+    {
+        try (Connection con = DatabaseConnection.getConnection())
+        {
+            return getByTransaktionId(transaktion_id, con);
+        }
+    }
+
+    public List<BudgetBuchung> getByTransaktionId(long transaktion_id, Connection con) throws SQLException
+    {
+        String sql = "SELECT ";
+        sql = sql +     "budget_buchung_id, ";
+        sql = sql +     "transaktion_id, ";
+        sql = sql +     "budget_id, ";
+        sql = sql +     "betrag ";
+        sql = sql + "FROM budget_buchung ";
+        sql = sql + "WHERE transaktion_id = ?";
+
+        List<BudgetBuchung> budgetBuchungen = new ArrayList<>();
+
+        try (PreparedStatement stmt = con.prepareStatement(sql))
+        {
+            stmt.setLong(1, transaktion_id);
+            LOGGER.log(Level.FINE, "getByTransaktionId: Query Statement prepared.");
+
+            try (ResultSet rs = stmt.executeQuery())
+            {
+                while (rs.next()) budgetBuchungen.add(mapResultSetToBudgetBuchung(rs, con));
+            }
+        }
+        return budgetBuchungen;
+    }
+
+    public int deleteByTransaktionId(long transaktion_id, Connection con) throws SQLException
+    {
+        String sql = "DELETE FROM budget_buchung WHERE transaktion_id = ?";
+
+        try (PreparedStatement stmt = con.prepareStatement(sql))
+        {
+            stmt.setLong(1, transaktion_id);
+
+            int rc = stmt.executeUpdate();
+            LOGGER.log(Level.FINE, "BudgetBuchungen gelöscht: {0}", rc);
+            return rc;
+        }
+    }
+
 
     private BudgetBuchung mapResultSetToBudgetBuchung(ResultSet rs, Connection con) throws SQLException
     {
