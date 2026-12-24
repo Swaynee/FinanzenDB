@@ -111,13 +111,6 @@ public class BudgetBuchungService
         return budgetBuchungRepository.getByTransaktionId(transaktion_id, con);
     }
 
-    public int loescheByTransaktionId(long transaktion_id, Connection con) throws SQLException
-    {
-        if (transaktion_id <= 0) throw new ValidationException("Ungültige Transaktions-ID.");
-        return budgetBuchungRepository.deleteByTransaktionId(transaktion_id, con);
-    }
-
-
 
     private void validiere(BudgetBuchung budgetBuchung) throws SQLException
     {

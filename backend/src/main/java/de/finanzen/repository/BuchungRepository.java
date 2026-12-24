@@ -226,21 +226,6 @@ public class BuchungRepository
         return buchungen;
     }
 
-    public int deleteByTransaktionId(long transaktion_id, Connection con) throws SQLException
-    {
-        String sql = "DELETE FROM buchung WHERE transaktion_id = ?";
-
-        try (PreparedStatement stmt = con.prepareStatement(sql))
-        {
-            stmt.setLong(1, transaktion_id);
-
-            int rc = stmt.executeUpdate();
-
-            LOGGER.log(Level.FINE, "Buchungen gelöscht: {0}", rc);
-
-            return rc;
-        }
-    }
 
     private Buchung mapResultSetToBuchung(ResultSet rs, Connection con) throws SQLException
     {

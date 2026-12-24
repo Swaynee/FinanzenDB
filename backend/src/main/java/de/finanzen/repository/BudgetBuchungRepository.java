@@ -230,20 +230,6 @@ public class BudgetBuchungRepository
         return budgetBuchungen;
     }
 
-    public int deleteByTransaktionId(long transaktion_id, Connection con) throws SQLException
-    {
-        String sql = "DELETE FROM budget_buchung WHERE transaktion_id = ?";
-
-        try (PreparedStatement stmt = con.prepareStatement(sql))
-        {
-            stmt.setLong(1, transaktion_id);
-
-            int rc = stmt.executeUpdate();
-            LOGGER.log(Level.FINE, "BudgetBuchungen gelöscht: {0}", rc);
-            return rc;
-        }
-    }
-
 
     private BudgetBuchung mapResultSetToBudgetBuchung(ResultSet rs, Connection con) throws SQLException
     {

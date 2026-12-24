@@ -140,13 +140,6 @@ public class BuchungService
     }
     
 
-    public int loescheByTransaktionId(long transaktion_id, Connection con) throws SQLException
-    {
-        if (transaktion_id <= 0) throw new ValidationException("Ungültige Transaktions-ID.");
-        return buchungRepository.deleteByTransaktionId(transaktion_id, con);
-    }
-
-
     /*
      * Normalisiert den Betrag
      *
