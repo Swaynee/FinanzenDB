@@ -27,8 +27,11 @@ public class TransaktionController implements HttpHandler
     private final TransaktionService transaktionService;
     private final FinanzenService finanzenService;
     private static final String BASIS_PFAD = "/api/transaktionen";
+
     private static final Set<String> REQUEST_FELDER = Set.of("transaktion","buchungen","budgetBuchungen");
     private static final Set<String> TRANSAKTION_FELDER = Set.of("transaktionsart","datum","planungsmonat","beschreibung");
+    private static final Set<String> BUCHUNG_FELDER = Set.of("buchung_id", "konto", "betrag");
+    private static final Set<String> BUDGET_BUCHUNG_FELDER = Set.of("budget_buchung_id", "budget", "betrag");
 
     public TransaktionController(TransaktionService transaktionService, FinanzenService finanzenService)
     {
@@ -45,11 +48,12 @@ public class TransaktionController implements HttpHandler
             {
                 case "GET"    -> handleGet(exchange);
                 case "POST"   -> handlePost(exchange);
+                case "PUT"    -> handlePut(exchange);
                 case "DELETE" -> handleDelete(exchange);
 
                 default ->
                 {
-                    exchange.getResponseHeaders().set("Allow", "GET, POST, DELETE");
+                    exchange.getResponseHeaders().set("Allow", "GET, POST, PUT, DELETE");
                     throw new HttpException(405, "HTTP-Methode nicht erlaubt.");
                 }
             }
@@ -108,6 +112,9 @@ public class TransaktionController implements HttpHandler
         HttpResponse.sendJSON(exchange, 201, transaktion);
     }
 
+    private void handlePut(HttpExchange exchange) {
+        throw new UnsupportedOperationException("Not supported yet.");
+    }
 
     private void handleDelete(HttpExchange exchange) throws SQLException, IOException
     {
@@ -147,4 +154,5 @@ public class TransaktionController implements HttpHandler
 
         JSONConfig.validiereReferenz(transaktion, "transaktionsart", "transaktionsart_id", false);
     }
+
 }

@@ -142,4 +142,22 @@ public class JSONConfig
 
         if (referenz.get(idFeld).getAsInt() <= 0) throw new HttpException(400, idFeld + " muss größer als 0 sein.");
     }
+
+    public static void validiereLong(JsonObject json, String feld)
+    {
+        if (!json.has(feld)) return;
+
+        JsonElement wert = json.get(feld);
+
+        if (!wert.isJsonPrimitive() || !wert.getAsJsonPrimitive().isNumber()) throw new HttpException(400, feld + " muss eine Ganzzahl sein.");
+
+        try
+        {
+            if (wert.getAsBigDecimal().longValueExact() < 0) throw new HttpException(400, feld + " darf nicht negativ sein.");
+        }
+        catch (ArithmeticException | NumberFormatException e)
+        {
+            throw new HttpException(400, feld + " muss eine gültige Ganzzahl sein.");
+        }
+    }
 }

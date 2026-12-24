@@ -3,11 +3,14 @@ package de.finanzen.service;
 import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.SQLException;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
 import de.finanzen.database.DatabaseTransaction;
+import de.finanzen.exception.EntityNotFoundException;
 import de.finanzen.exception.ValidationException;
 import de.finanzen.model.Buchung;
 import de.finanzen.model.Budget;
@@ -35,8 +38,7 @@ public class FinanzenService
 
     public boolean erstelleTransaktion(Transaktion transaktion, List<Buchung> buchungen, List<BudgetBuchung> budgetBuchungen) throws SQLException
     {
-        if (buchungen == null || budgetBuchungen == null) throw new ValidationException("Die Buchungslisten dürfen nicht null sein.");
-        if (buchungen.isEmpty() && budgetBuchungen.isEmpty()) throw new ValidationException("Eine Transaktion benötigt mindestens eine Buchung.");
+        validiereBuchungslisten(buchungen, budgetBuchungen);
 
         try (DatabaseTransaction tr = new DatabaseTransaction())
         {
@@ -69,17 +71,93 @@ public class FinanzenService
 
     public boolean aktualisiereTransaktion(Transaktion transaktion, List<Buchung> buchungen,List<BudgetBuchung> budgetBuchungen) throws SQLException 
     {
-        return false;
+        validiereBuchungslisten(buchungen, budgetBuchungen);
+
+        try (DatabaseTransaction tr = new DatabaseTransaction())
+        {
+            Connection con = tr.getConnection();
+
+            Transaktion vorhanden = transaktionService.getById(transaktion.getId());
+            if (vorhanden == null) throw new EntityNotFoundException("Transaktion nicht gefunden.");
+
+            transaktion.setTransaktionWiederkehrend(vorhanden.getTransaktionWiederkehrend());
+            if (!transaktionService.aktualisiere(transaktion, con)) return false;
+            if (!aktualisiereBuchungen(transaktion, buchungen, con)) return false;
+            if (!aktualisiereBudgetBuchungen(transaktion, budgetBuchungen, con)) return false;
+
+            tr.commit();
+            return true;
+        }
     }
 
-    public Transaktion getTransaktionMitBuchungen(long transaktion_id) 
+    private boolean aktualisiereBuchungen(Transaktion transaktion, List<Buchung> buchungen, Connection con) throws SQLException
     {
-        return null;
+        List<Buchung> vorhandeneBuchungen = buchungService.getByTransaktionId(transaktion.getId(), con);
+
+        Set<Long> vorhandeneIds = new HashSet<>();
+        Set<Long> uebergebeneIds = new HashSet<>();
+
+        for (Buchung buchung : vorhandeneBuchungen) vorhandeneIds.add(buchung.getId());
+
+        for (Buchung buchung : buchungen)
+        {
+            buchung.setTransaktion(transaktion);
+
+            if (buchung.getId() == 0) 
+            {
+                if (!buchungService.erstelle(buchung, con)) return false;
+            }
+            else
+            {
+                if (!vorhandeneIds.contains(buchung.getId())) throw new ValidationException("Die Buchung gehört nicht zur Transaktion.");
+                if (!uebergebeneIds.add(buchung.getId())) throw new ValidationException("Buchungs-ID mehrfach übergeben.");
+                if (!buchungService.aktualisiere(buchung, con)) return false;
+            }
+        }
+
+        for (Buchung buchung : vorhandeneBuchungen)
+        {
+            if (!uebergebeneIds.contains(buchung.getId()))
+            {
+                if (!buchungService.loesche(buchung.getId(), con)) return false;
+            }
+        }
+        return true;
     }
 
-    public List<Transaktion> getAlleTransaktionenMitBuchungen(long transaktion_id) 
+    private boolean aktualisiereBudgetBuchungen(Transaktion transaktion, List<BudgetBuchung> budgetBuchungen, Connection con) throws SQLException
     {
-        return null;
+        List<BudgetBuchung> vorhandeneBudgetBuchungen = budgetBuchungService.getByTransaktionId(transaktion.getId(), con);
+
+        Set<Long> vorhandeneIds = new HashSet<>();
+        Set<Long> uebergebeneIds = new HashSet<>();
+
+        for (BudgetBuchung budgetBuchung : vorhandeneBudgetBuchungen) vorhandeneIds.add(budgetBuchung.getId());
+
+        for (BudgetBuchung budgetBuchung : budgetBuchungen)
+        {
+            budgetBuchung.setTransaktion(transaktion);
+
+            if (budgetBuchung.getId() == 0)
+            {
+                if (!budgetBuchungService.erstelle(budgetBuchung, con)) return false;
+            }
+            else
+            {
+                if (!vorhandeneIds.contains(budgetBuchung.getId())) throw new ValidationException("Die Budgetbuchung gehört nicht zur Transaktion.");
+                if (!uebergebeneIds.add(budgetBuchung.getId())) throw new ValidationException("Budgetbuchungs-ID mehrfach übergeben.");
+                if (!budgetBuchungService.aktualisiere(budgetBuchung, con)) return false;
+            }
+        }
+
+        for (BudgetBuchung budgetBuchung : vorhandeneBudgetBuchungen)
+        {
+            if (!uebergebeneIds.contains(budgetBuchung.getId()))
+            {
+                if (!budgetBuchungService.loesche(budgetBuchung.getId(), con)) return false;
+            }
+        }
+        return true;
     }
 
 
@@ -238,6 +316,7 @@ public class FinanzenService
         return budgetBuchung;
     }
 
+    
     private Transaktion mapToTransaktion(TransaktionWiederkehrend wiederkehrend) 
     {
         Transaktion transaktion = new Transaktion();
@@ -247,6 +326,23 @@ public class FinanzenService
         transaktion.setTransaktionsart(wiederkehrend.getTransaktionsart());
         transaktion.setTransaktionWiederkehrend(wiederkehrend);
         return transaktion;
+    }
+
+    private void validiereBuchungslisten(List<Buchung> buchungen, List<BudgetBuchung> budgetBuchungen)
+    {
+        if (buchungen == null || budgetBuchungen == null) throw new ValidationException("Die Buchungslisten dürfen nicht null sein.");
+
+        if (buchungen.isEmpty() && budgetBuchungen.isEmpty()) throw new ValidationException("Eine Transaktion benötigt mindestens eine Buchung.");
+
+        for (Buchung buchung : buchungen)
+        {
+            if (buchung == null) throw new ValidationException("Eine Buchung darf nicht null sein.");
+        }
+
+        for (BudgetBuchung budgetBuchung : budgetBuchungen)
+        {
+            if (budgetBuchung == null) throw new ValidationException("Eine BudgetBuchung darf nicht null sein.");
+        }
     }
 
 }
