@@ -127,6 +127,25 @@ public class BuchungService
         if (buchung.getTransaktion() == null)                                                       throw new ValidationException("Die Transaktion der Buchung darf nicht null sein");
     }
 
+    public List<Buchung> getByTransaktionId(long transaktion_id) throws SQLException
+    {
+        if (transaktion_id <= 0) throw new ValidationException("Ungültige Transaktions-ID.");
+        return buchungRepository.getByTransaktionId(transaktion_id);
+    }
+
+    public List<Buchung> getByTransaktionId(long transaktion_id, Connection con) throws SQLException
+    {
+        if (transaktion_id <= 0) throw new ValidationException("Ungültige Transaktions-ID.");
+        return buchungRepository.getByTransaktionId(transaktion_id, con);
+    }
+    
+
+    public int loescheByTransaktionId(long transaktion_id, Connection con) throws SQLException
+    {
+        if (transaktion_id <= 0) throw new ValidationException("Ungültige Transaktions-ID.");
+        return buchungRepository.deleteByTransaktionId(transaktion_id, con);
+    }
+
 
     /*
      * Normalisiert den Betrag

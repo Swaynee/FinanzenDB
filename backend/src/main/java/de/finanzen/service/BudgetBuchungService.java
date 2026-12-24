@@ -99,6 +99,26 @@ public class BudgetBuchungService
         return erfolgreich;
     }
 
+    public List<BudgetBuchung> getByTransaktionId(long transaktion_id) throws SQLException
+    {
+        if (transaktion_id <= 0) throw new ValidationException("Ungültige Transaktions-ID.");
+        return budgetBuchungRepository.getByTransaktionId(transaktion_id);
+    }
+
+    public List<BudgetBuchung> getByTransaktionId(long transaktion_id, Connection con) throws SQLException
+    {
+        if (transaktion_id <= 0) throw new ValidationException("Ungültige Transaktions-ID.");
+        return budgetBuchungRepository.getByTransaktionId(transaktion_id, con);
+    }
+
+    public int loescheByTransaktionId(long transaktion_id, Connection con) throws SQLException
+    {
+        if (transaktion_id <= 0) throw new ValidationException("Ungültige Transaktions-ID.");
+        return budgetBuchungRepository.deleteByTransaktionId(transaktion_id, con);
+    }
+
+
+
     private void validiere(BudgetBuchung budgetBuchung) throws SQLException
     {
         if (budgetBuchung == null)                                                                              throw new ValidationException("Die BudgetBuchung darf nicht null sein.");
