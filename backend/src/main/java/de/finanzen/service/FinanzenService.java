@@ -8,6 +8,7 @@ import java.util.logging.Level;
 import java.util.logging.Logger;
 
 import de.finanzen.database.DatabaseTransaction;
+import de.finanzen.exception.ValidationException;
 import de.finanzen.model.Buchung;
 import de.finanzen.model.Budget;
 import de.finanzen.model.BudgetBuchung;
@@ -34,6 +35,9 @@ public class FinanzenService
 
     public boolean erstelleTransaktion(Transaktion transaktion, List<Buchung> buchungen, List<BudgetBuchung> budgetBuchungen) throws SQLException
     {
+        if (buchungen == null || budgetBuchungen == null) throw new ValidationException("Die Buchungslisten dürfen nicht null sein.");
+        if (buchungen.isEmpty() && budgetBuchungen.isEmpty()) throw new ValidationException("Eine Transaktion benötigt mindestens eine Buchung.");
+
         try (DatabaseTransaction tr = new DatabaseTransaction())
         {
             Connection con = tr.getConnection();
@@ -44,12 +48,16 @@ public class FinanzenService
 
             for (Buchung buchung : buchungen) 
             {
+                buchung.setTransaktion(transaktion);
+
                 buchungErfolgreich = buchungService.erstelle(buchung, con);
                 if (!buchungErfolgreich) return false;
             }
 
             for (BudgetBuchung budgetBuchung : budgetBuchungen) 
             {
+                budgetBuchung.setTransaktion(transaktion);
+
                 budgetBuchungErfolgreich = budgetBuchungService.erstelle(budgetBuchung, con);
                 if (!budgetBuchungErfolgreich) return false;
             }
@@ -194,7 +202,7 @@ public class FinanzenService
             }
         }
         LOGGER.log(Level.INFO, "Generierung der Transaktionen aus WiederkehrendeTransaktionen abgeschlossen: Erstellt: {0}, Übersprungen: {1}, Fehlgeschlagen: {2}",new Object[]{angelegt, uebersprungen, fehlgeschlagen});
-        return true;
+        return (fehlgeschlagen == 0);
     }
 
     private Buchung erstelleBuchung(Transaktion transaktion, Konto konto, BigDecimal betrag) 
@@ -222,6 +230,7 @@ public class FinanzenService
         transaktion.setDatum(transaktionWiederkehrendService.mapBuchungstag(wiederkehrend.getZahlungstag()));
         transaktion.setPlanungsmonat(transaktionWiederkehrendService.mapPlanungsmonat(wiederkehrend.getPlanungsmonatVersatz()));
         transaktion.setTransaktionsart(wiederkehrend.getTransaktionsart());
+        transaktion.setTransaktionWiederkehrend(wiederkehrend);
         return transaktion;
     }
 
