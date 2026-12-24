@@ -7,6 +7,8 @@ import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
+import de.finanzen.exception.EntityNotFoundException;
+import de.finanzen.exception.ValidationException;
 import de.finanzen.model.Transaktion;
 import de.finanzen.repository.TransaktionRepository;
 
@@ -27,7 +29,7 @@ public class TransaktionService
 
     public Transaktion getById(long transaktion_id) throws SQLException
     {
-        if (transaktion_id <= 0) throw new IllegalArgumentException("Die Transaktion-ID muss größer als 0 sein.");
+        if (transaktion_id <= 0) throw new ValidationException("Die Transaktion-ID muss größer als 0 sein.");
         return transaktionRepository.getById(transaktion_id);
     }
 
@@ -35,7 +37,7 @@ public class TransaktionService
     {
         validiere(transaktion);
 
-        if (transaktion.getId() != 0) throw new IllegalArgumentException("Eine neue Transaktion darf noch keine ID besitzen.");
+        if (transaktion.getId() != 0) throw new ValidationException("Eine neue Transaktion darf noch keine ID besitzen.");
 
         boolean erfolgreich = transaktionRepository.save(transaktion);
         if (erfolgreich) LOGGER.log(Level.INFO, "Transaktion erstellt: {0}", transaktion.getId());
@@ -46,7 +48,7 @@ public class TransaktionService
     {
         validiere(transaktion);
 
-        if (transaktion.getId() != 0) throw new IllegalArgumentException("Eine neue Transaktion darf noch keine ID besitzen.");
+        if (transaktion.getId() != 0) throw new ValidationException("Eine neue Transaktion darf noch keine ID besitzen.");
 
         boolean erfolgreich = transaktionRepository.save(transaktion, con);
         if (erfolgreich) LOGGER.log(Level.INFO, "Transaktion erstellt: {0}", transaktion.getId());
@@ -57,10 +59,10 @@ public class TransaktionService
     {
         validiere(transaktion);
 
-        if (transaktion.getId() <= 0) throw new IllegalArgumentException("Die Transaktion besitzt keine gültige ID.");
+        if (transaktion.getId() <= 0) throw new ValidationException("Die Transaktion besitzt keine gültige ID.");
 
         Transaktion vorhanden = transaktionRepository.getById(transaktion.getId());
-        if (vorhanden == null) return false;
+        if (vorhanden == null) throw new EntityNotFoundException("Die Transaktion wurde nicht gefunden.");
 
         boolean erfolgreich = transaktionRepository.save(transaktion);
         if (erfolgreich) LOGGER.log(Level.INFO, "Transaktion aktualisiert: {0}", transaktion.getId());
@@ -71,10 +73,10 @@ public class TransaktionService
     {
         validiere(transaktion);
 
-        if (transaktion.getId() <= 0) throw new IllegalArgumentException("Die Transaktion besitzt keine gültige ID.");
+        if (transaktion.getId() <= 0) throw new ValidationException("Die Transaktion besitzt keine gültige ID.");
 
-        Transaktion vorhanden = transaktionRepository.getById(transaktion.getId());
-        if (vorhanden == null) return false;
+        Transaktion vorhanden = transaktionRepository.getById(transaktion.getId(), con);
+        if (vorhanden == null) throw new EntityNotFoundException("Die Transaktion wurde nicht gefunden.");
 
         boolean erfolgreich = transaktionRepository.save(transaktion, con);
         if (erfolgreich) LOGGER.log(Level.INFO, "Transaktion aktualisiert: {0}", transaktion.getId());
@@ -89,17 +91,17 @@ public class TransaktionService
     public boolean loesche(long transaktion_id) throws SQLException
     {
         Transaktion transaktion = getById(transaktion_id);
-        if (transaktion == null) return false;
+        if (transaktion == null) throw new EntityNotFoundException("Die Transaktion wurde nicht gefunden.");
 
         boolean erfolgreich = transaktionRepository.delete(transaktion);
         if (erfolgreich) LOGGER.log(Level.INFO, "Transaktion gel\u00f6scht: {0}", transaktion_id);
         return erfolgreich;
     }
 
-        public boolean loesche(long transaktion_id, Connection con) throws SQLException
+    public boolean loesche(long transaktion_id, Connection con) throws SQLException
     {
-        Transaktion transaktion = getById(transaktion_id);
-        if (transaktion == null) return false;
+        Transaktion transaktion = transaktionRepository.getById(transaktion_id, con);
+        if (transaktion == null) throw new EntityNotFoundException("Die Transaktion wurde nicht gefunden.");
 
         boolean erfolgreich = transaktionRepository.delete(transaktion, con);
         if (erfolgreich) LOGGER.log(Level.INFO, "Transaktion gel\u00f6scht: {0}", transaktion_id);
@@ -108,12 +110,12 @@ public class TransaktionService
 
     private void validiere(Transaktion transaktion) throws SQLException
     {
-        if (transaktion == null)                                                                        throw new IllegalArgumentException("Die Transaktion darf nicht null sein.");
-        if (transaktion.getDatum() == null)                                                             throw new IllegalArgumentException("Das Transaktionsdatum darf nicht leer sein.");
-        if (transaktion.getPlanungsmonat() == null)                                                     throw new IllegalArgumentException("Der Transaktionsplanungsmonat darf nicht leer sein.");
-        if (transaktion.getBeschreibung() == null || transaktion.getBeschreibung().trim().isEmpty())    throw new IllegalArgumentException("Der Transaktionsbeschreibung darf nicht leer sein.");
+        if (transaktion == null)                                                                        throw new ValidationException("Die Transaktion darf nicht null sein.");
+        if (transaktion.getDatum() == null)                                                             throw new ValidationException("Das Transaktionsdatum darf nicht leer sein.");
+        if (transaktion.getPlanungsmonat() == null)                                                     throw new ValidationException("Der Transaktionsplanungsmonat darf nicht leer sein.");
+        if (transaktion.getBeschreibung() == null || transaktion.getBeschreibung().trim().isEmpty())    throw new ValidationException("Der Transaktionsbeschreibung darf nicht leer sein.");
     
-        if (transaktion.getTransaktionsart() == null)                                                   throw new IllegalArgumentException("Die Transaktion benötigt eine Transaktionsart.");
+        if (transaktion.getTransaktionsart() == null)                                                   throw new ValidationException("Die Transaktion benötigt eine Transaktionsart.");
     }
 
     public boolean wiederkehrendeTransaktionExistiertBereits(int transaktion_wiederkehrend_id, LocalDate planungsmonat) throws SQLException
