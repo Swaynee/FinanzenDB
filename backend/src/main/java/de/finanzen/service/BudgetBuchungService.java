@@ -14,12 +14,12 @@ import de.finanzen.repository.BudgetBuchungRepository;
 
 public class BudgetBuchungService
 {
-    private static final Logger             LOGGER = Logger.getLogger(BudgetBuchungService.class.getName());
-    private final BudgetBuchungRepository   budgetBuchungRepository;
+    private static final Logger           LOGGER = Logger.getLogger(BudgetBuchungService.class.getName());
+    private final BudgetBuchungRepository budgetBuchungRepository;
 
     public BudgetBuchungService(BudgetBuchungRepository budgetBuchungRepository)
     {
-        this.budgetBuchungRepository    = budgetBuchungRepository;
+        this.budgetBuchungRepository = budgetBuchungRepository;
     }
 
     public List<BudgetBuchung> getAlle() throws SQLException
@@ -38,6 +38,10 @@ public class BudgetBuchungService
         validiere(budgetBuchung);
         if (budgetBuchung.getId() != 0) throw new ValidationException("Eine neue BudgetBuchung darf noch keine ID besitzen.");
 
+        //normalisiere betrag
+        BigDecimal normalisierterBetrag = FinanzenService.normalisiereBuchungsbetrag(budgetBuchung.getBetrag(), budgetBuchung.getTransaktion().getTransaktionsart());
+        budgetBuchung.setBetrag(normalisierterBetrag);
+
         boolean erfolgreich = budgetBuchungRepository.save(budgetBuchung);
         if (erfolgreich) LOGGER.log(Level.INFO, "BudgetBuchung erstellt: {0}", budgetBuchung.getId());
         return erfolgreich;
@@ -48,6 +52,10 @@ public class BudgetBuchungService
         validiere(budgetBuchung);
         if (budgetBuchung.getId() != 0) throw new ValidationException("Eine neue BudgetBuchung darf noch keine ID besitzen.");
 
+        //normalisiere betrag
+        BigDecimal normalisierterBetrag = FinanzenService.normalisiereBuchungsbetrag(budgetBuchung.getBetrag(), budgetBuchung.getTransaktion().getTransaktionsart());
+        budgetBuchung.setBetrag(normalisierterBetrag);
+
         boolean erfolgreich = budgetBuchungRepository.save(budgetBuchung, con);
         if (erfolgreich) LOGGER.log(Level.INFO, "BudgetBuchung erstellt: {0}", budgetBuchung.getId());
         return erfolgreich;
@@ -55,8 +63,12 @@ public class BudgetBuchungService
 
     public boolean aktualisiere(BudgetBuchung budgetBuchung) throws SQLException
     {
-        if (budgetBuchung.getId() <= 0) throw new ValidationException("Die BudgetBuchung besitzt keine gültige ID.");
         validiere(budgetBuchung);
+        if (budgetBuchung.getId() <= 0) throw new ValidationException("Die BudgetBuchung besitzt keine gültige ID.");
+
+        //normalisiere betrag
+        BigDecimal normalisierterBetrag = FinanzenService.normalisiereBuchungsbetrag(budgetBuchung.getBetrag(), budgetBuchung.getTransaktion().getTransaktionsart());
+        budgetBuchung.setBetrag(normalisierterBetrag);
 
         BudgetBuchung vorhanden = budgetBuchungRepository.getById(budgetBuchung.getId());
         if (vorhanden == null) throw new EntityNotFoundException("BudgetBuchung nicht gefunden.");
@@ -68,8 +80,12 @@ public class BudgetBuchungService
 
     public boolean aktualisiere(BudgetBuchung budgetBuchung, Connection con) throws SQLException
     {
-        if (budgetBuchung.getId() <= 0) throw new ValidationException("Die BudgetBuchung besitzt keine gültige ID.");
         validiere(budgetBuchung);
+        if (budgetBuchung.getId() <= 0) throw new ValidationException("Die BudgetBuchung besitzt keine gültige ID.");
+
+        //normalisiere betrag
+        BigDecimal normalisierterBetrag = FinanzenService.normalisiereBuchungsbetrag(budgetBuchung.getBetrag(), budgetBuchung.getTransaktion().getTransaktionsart());
+        budgetBuchung.setBetrag(normalisierterBetrag);
 
         BudgetBuchung vorhanden = budgetBuchungRepository.getById(budgetBuchung.getId(), con);
         if (vorhanden == null) throw new EntityNotFoundException("BudgetBuchung nicht gefunden.");
@@ -111,13 +127,17 @@ public class BudgetBuchungService
         return budgetBuchungRepository.getByTransaktionId(transaktion_id, con);
     }
 
-
     private void validiere(BudgetBuchung budgetBuchung) throws SQLException
     {
-        if (budgetBuchung == null)                                                                              throw new ValidationException("Die BudgetBuchung darf nicht null sein.");
-        if ((budgetBuchung.getBetrag() == null) || (budgetBuchung.getBetrag().compareTo(BigDecimal.ZERO) == 0)) throw new ValidationException("Der BudgetBuchungsbetrag darf nicht leer sein.");
+        if (budgetBuchung == null) throw new ValidationException("Die BudgetBuchung darf nicht null sein.");
+        if ((budgetBuchung.getBetrag() == null) || (budgetBuchung.getBetrag().compareTo(BigDecimal.ZERO) == 0)) throw new ValidationException("Der BudgetBuchungsbetrag darf nicht leer oder 0 sein.");
 
-        if (budgetBuchung.getBudget() == null)                                                                  throw new ValidationException("Das BudgetBuchungsbudget darf nicht null sein");
-        if (budgetBuchung.getTransaktion() == null)                                                             throw new ValidationException("Die Transaktion der BudgetBuchung darf nicht null sein");
+        if (budgetBuchung.getBudget() == null) throw new ValidationException("Das BudgetBuchungsbudget darf nicht null sein");
+        if (budgetBuchung.getBudget().getId() <= 0) throw new ValidationException("Ungültige Budget-ID.");
+
+        if (budgetBuchung.getTransaktion() == null) throw new ValidationException("Die Transaktion der BudgetBuchung darf nicht null sein");
+        if (budgetBuchung.getTransaktion().getId() <= 0) throw new ValidationException("Ungültige Transaktions-ID.");
+
+        if (budgetBuchung.getTransaktion().getTransaktionsart() == null) throw new ValidationException("Die Transaktion benötigt eine Transaktionsart.");
     }
 }

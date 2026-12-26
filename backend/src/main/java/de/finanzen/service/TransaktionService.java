@@ -116,6 +116,10 @@ public class TransaktionService
         if (transaktion.getBeschreibung() == null || transaktion.getBeschreibung().trim().isEmpty())    throw new ValidationException("Der Transaktionsbeschreibung darf nicht leer sein.");
     
         if (transaktion.getTransaktionsart() == null)                                                   throw new ValidationException("Die Transaktion benötigt eine Transaktionsart.");
+        if (transaktion.getTransaktionsart().getId() <= 0)                                              throw new ValidationException("Ungültige Transaktionsart-ID.");
+        
+        // nur der monat ist relevant, daher tag immer auf 1 normalisieren
+        transaktion.setPlanungsmonat(transaktion.getPlanungsmonat().withDayOfMonth(1));
     }
 
     public boolean wiederkehrendeTransaktionExistiertBereits(int transaktion_wiederkehrend_id, LocalDate planungsmonat) throws SQLException

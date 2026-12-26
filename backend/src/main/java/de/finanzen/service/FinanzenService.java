@@ -21,6 +21,7 @@ import de.finanzen.model.BudgetBuchung;
 import de.finanzen.model.Konto;
 import de.finanzen.model.Transaktion;
 import de.finanzen.model.TransaktionWiederkehrend;
+import de.finanzen.model.Transaktionsart;
 
 public class FinanzenService
 {
@@ -40,7 +41,7 @@ public class FinanzenService
 
     public boolean erstelleTransaktion(Transaktion transaktion, List<Buchung> buchungen, List<BudgetBuchung> budgetBuchungen) throws SQLException
     {
-        validiereBuchungslisten(buchungen, budgetBuchungen);
+        validiereTransaktion(transaktion, buchungen, budgetBuchungen);
 
         try (DatabaseTransaction tr = new DatabaseTransaction())
         {
@@ -73,7 +74,7 @@ public class FinanzenService
 
     public boolean aktualisiereTransaktion(Transaktion transaktion, List<Buchung> buchungen, List<BudgetBuchung> budgetBuchungen) throws SQLException
     {
-        validiereBuchungslisten(buchungen, budgetBuchungen);
+        validiereTransaktion(transaktion, buchungen, budgetBuchungen);
 
         try (DatabaseTransaction tr = new DatabaseTransaction())
         {
@@ -335,7 +336,7 @@ public class FinanzenService
         return transaktion;
     }
 
-    private void validiereBuchungslisten(List<Buchung> buchungen, List<BudgetBuchung> budgetBuchungen)
+    private void validiereTransaktion(Transaktion transaktion, List<Buchung> buchungen, List<BudgetBuchung> budgetBuchungen)
     {
         if (buchungen == null || budgetBuchungen == null) throw new ValidationException("Die Buchungslisten dürfen nicht null sein.");
         if (buchungen.isEmpty() && budgetBuchungen.isEmpty()) throw new ValidationException("Eine Transaktion benötigt mindestens eine Buchung.");
@@ -361,5 +362,25 @@ public class FinanzenService
             ergebnis.add(Map.of("transaktion", transaktion, "buchungen", buchungService.getByTransaktionId(transaktion.getId()), "budgetBuchungen", budgetBuchungService.getByTransaktionId(transaktion.getId())));
         }
         return ergebnis;
+    }
+
+    /*
+     * Normalisiert den Betrag
+     *
+     * -Einnahme: absoluter Wert
+     * -Ausgabe: absoluter Wert negiert
+     * 
+     * Der Rest wird durchgelassen.
+     */
+    public static BigDecimal normalisiereBuchungsbetrag(BigDecimal buchungsBetrag, Transaktionsart transaktionsart) throws SQLException
+    {
+        // Einnahme
+        if (transaktionsart.getId() == 1) return buchungsBetrag.abs();
+
+        // Ausgabe
+        if (transaktionsart.getId() == 3) return buchungsBetrag.abs().negate();
+
+        // andere Transaktionsarten Vorzeichen beibehalten
+        return buchungsBetrag;
     }
 }
