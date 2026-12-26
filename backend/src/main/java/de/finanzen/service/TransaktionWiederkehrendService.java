@@ -79,19 +79,12 @@ public class TransaktionWiederkehrendService
         if (tw.getKonto() != null && tw.getKontoZiel() != null && tw.getKonto().getId() == tw.getKontoZiel().getId()) throw new ValidationException("Quellkonto und Zielkonto dürfen nicht identisch sein.");
         if (tw.getBudget() != null && tw.getBudgetZiel() != null && tw.getBudget().getId() == tw.getBudgetZiel().getId()) throw new ValidationException("Quellbudget und Zielbudget dürfen nicht identisch sein.");
     }
-
-    public LocalDate mapPlanungsmonat(int versatzInTagen)
+    
+    public LocalDate mapBuchungstag(int zahlungsjahr, int zahlungsmonat, int zahlungstag)
     {
-        LocalDate heute = LocalDate.now();
+        LocalDate datum = LocalDate.of(zahlungsjahr, zahlungsmonat, 1);
+        int       zahlungstagAbgesichert = Math.min(zahlungstag, datum.lengthOfMonth()); //letzter tag des monats, falls zahlungstag größer ist (z.B. 30 im Februar -> 28/29)
 
-        return heute.plusDays(versatzInTagen);
-    }
-
-    public LocalDate mapBuchungstag(int zahlungstag)
-    {
-        LocalDate heute                  = LocalDate.now();
-        int       zahlungstagAbgesichert = Math.min(zahlungstag, heute.lengthOfMonth()); //letzter tag des monats, falls zahlungstag größer ist (z.B. 30 im Februar -> 28/29)
-
-        return LocalDate.of(heute.getYear(), heute.getMonth(), zahlungstagAbgesichert);
+        return LocalDate.of(zahlungsjahr, zahlungsmonat, zahlungstagAbgesichert);
     }
 }

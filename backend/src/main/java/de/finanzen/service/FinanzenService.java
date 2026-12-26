@@ -3,6 +3,7 @@ package de.finanzen.service;
 import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.SQLException;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -224,7 +225,7 @@ public class FinanzenService
     }
 
 
-    public boolean erzeugeWiederkehrendeTransaktionen() throws SQLException
+    public boolean erzeugeWiederkehrendeTransaktionen(int jahr, int monat) throws SQLException
     {
         List<TransaktionWiederkehrend> alleGueltigen = transaktionWiederkehrendService.getAlleGueltige();
         boolean erfolgreich;
@@ -236,7 +237,7 @@ public class FinanzenService
             {
                 Connection con = tr.getConnection();
 
-                Transaktion transaktion     = mapToTransaktion(transaktionWiederkehrend);
+                Transaktion transaktion     = mapToTransaktion(transaktionWiederkehrend, jahr, monat);
                 boolean existiertBereits    = (transaktionService.wiederkehrendeTransaktionExistiertBereits(transaktionWiederkehrend.getId(), transaktion.getPlanungsmonat()));
                 if (existiertBereits) {
                     uebersprungen++;
@@ -320,12 +321,15 @@ public class FinanzenService
     }
 
     
-    private Transaktion mapToTransaktion(TransaktionWiederkehrend wiederkehrend) 
+    private Transaktion mapToTransaktion(TransaktionWiederkehrend wiederkehrend, int jahr, int monat) 
     {
+        LocalDate datum = transaktionWiederkehrendService.mapBuchungstag(jahr, monat, wiederkehrend.getZahlungstag());
+        LocalDate planungsmonat = datum.plusDays(wiederkehrend.getPlanungsmonatVersatz());
+
         Transaktion transaktion = new Transaktion();
         transaktion.setBeschreibung(wiederkehrend.getBeschreibung());
-        transaktion.setDatum(transaktionWiederkehrendService.mapBuchungstag(wiederkehrend.getZahlungstag()));
-        transaktion.setPlanungsmonat(transaktionWiederkehrendService.mapPlanungsmonat(wiederkehrend.getPlanungsmonatVersatz()));
+        transaktion.setDatum(datum);
+        transaktion.setPlanungsmonat(planungsmonat);
         transaktion.setTransaktionsart(wiederkehrend.getTransaktionsart());
         transaktion.setTransaktionWiederkehrend(wiederkehrend);
         return transaktion;
@@ -334,18 +338,10 @@ public class FinanzenService
     private void validiereBuchungslisten(List<Buchung> buchungen, List<BudgetBuchung> budgetBuchungen)
     {
         if (buchungen == null || budgetBuchungen == null) throw new ValidationException("Die Buchungslisten dürfen nicht null sein.");
-
         if (buchungen.isEmpty() && budgetBuchungen.isEmpty()) throw new ValidationException("Eine Transaktion benötigt mindestens eine Buchung.");
 
-        for (Buchung buchung : buchungen)
-        {
-            if (buchung == null) throw new ValidationException("Eine Buchung darf nicht null sein.");
-        }
-
-        for (BudgetBuchung budgetBuchung : budgetBuchungen)
-        {
-            if (budgetBuchung == null) throw new ValidationException("Eine BudgetBuchung darf nicht null sein.");
-        }
+        for (Buchung buchung : buchungen) if (buchung == null) throw new ValidationException("Eine Buchung darf nicht null sein.");
+        for (BudgetBuchung budgetBuchung : budgetBuchungen) if (budgetBuchung == null) throw new ValidationException("Eine BudgetBuchung darf nicht null sein.");
     }
 
     public Map<String, Object> getTransaktionMitBuchungen(long transaktion_id) throws SQLException

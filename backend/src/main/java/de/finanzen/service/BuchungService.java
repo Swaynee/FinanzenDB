@@ -118,15 +118,6 @@ public class BuchungService
         return erfolgreich;
     }
 
-    private void validiere(Buchung buchung) throws SQLException
-    {
-        if (buchung == null)                                                                        throw new ValidationException("Die Buchung darf nicht null sein.");
-        if ((buchung.getBetrag() == null) || (buchung.getBetrag().compareTo(BigDecimal.ZERO) == 0)) throw new ValidationException("Der Buchungsbetrag darf nicht leer sein.");
-
-        if (buchung.getKonto() == null)                                                             throw new ValidationException("Das Buchungskonto darf nicht null sein");
-        if (buchung.getTransaktion() == null)                                                       throw new ValidationException("Die Transaktion der Buchung darf nicht null sein");
-    }
-
     public List<Buchung> getByTransaktionId(long transaktion_id) throws SQLException
     {
         if (transaktion_id <= 0) throw new ValidationException("Ungültige Transaktions-ID.");
@@ -139,6 +130,16 @@ public class BuchungService
         return buchungRepository.getByTransaktionId(transaktion_id, con);
     }
     
+
+    private void validiere(Buchung buchung) throws SQLException
+    {
+        if (buchung == null)                                                                        throw new ValidationException("Die Buchung darf nicht null sein.");
+        if ((buchung.getBetrag() == null) || (buchung.getBetrag().compareTo(BigDecimal.ZERO) == 0)) throw new ValidationException("Der Buchungsbetrag darf nicht leer sein.");
+
+        if (buchung.getKonto() == null)                                                             throw new ValidationException("Das Buchungskonto darf nicht null sein");
+        if (buchung.getTransaktion() == null)                                                       throw new ValidationException("Die Transaktion der Buchung darf nicht null sein");
+    }
+
 
     /*
      * Normalisiert den Betrag
