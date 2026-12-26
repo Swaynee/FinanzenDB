@@ -163,93 +163,69 @@ public class FinanzenService
         return true;
     }
 
-    public boolean kontenUmbuchen(Transaktion transaktion, BigDecimal betrag, Konto quellKonto, Konto zielKonto) throws SQLException
-    {
-        try (DatabaseTransaction tr = new DatabaseTransaction())
-        {
-            Connection con = tr.getConnection();
-
-            boolean transaktionErfolgreich = transaktionService.erstelle(transaktion, con);
-            if (!transaktionErfolgreich) return false;
-
-            boolean erfolgreich = kontenUmbuchen(transaktion, betrag, quellKonto, zielKonto, con);
-            if (!erfolgreich) return false;
-
-            tr.commit();
-            return true;
-        }
-    }
-
-    private boolean kontenUmbuchen(Transaktion transaktion, BigDecimal betrag, Konto quellKonto, Konto zielKonto, Connection con) throws SQLException
-    {
-        boolean buchungQuelleErfolgreich;
-
-        Buchung vonQuellKonto = erstelleBuchung(transaktion, quellKonto, betrag.negate());
-        buchungQuelleErfolgreich = buchungService.erstelle(vonQuellKonto, con);
-        if (!buchungQuelleErfolgreich) return false;
-
-        Buchung aufZielKonto = erstelleBuchung(transaktion, zielKonto, betrag);
-        return buchungService.erstelle(aufZielKonto, con);
-    }
-
-    public boolean budgetsUmbuchen(Transaktion transaktion, BigDecimal betrag, Budget quellBudget, Budget zielBudget) throws SQLException
-    {
-        try (DatabaseTransaction tr = new DatabaseTransaction())
-        {
-            Connection con = tr.getConnection();
-
-            boolean transaktionErfolgreich = transaktionService.erstelle(transaktion, con);
-            if (!transaktionErfolgreich) return false;
-
-            boolean erfolgreich = budgetsUmbuchen(transaktion, betrag, quellBudget, zielBudget, con);
-            if (!erfolgreich) return false;
-
-            tr.commit();
-            return true;
-        }
-    }
-
-    private boolean budgetsUmbuchen(Transaktion transaktion, BigDecimal betrag, Budget quellBudget, Budget zielBudget, Connection con) throws SQLException
-    {
-        boolean buchungQuelleErfolgreich;
-
-        BudgetBuchung vonQuellBudget = erstelleBudgetBuchung(transaktion, quellBudget, betrag.negate());
-        buchungQuelleErfolgreich = budgetBuchungService.erstelle(vonQuellBudget, con);
-        if (!buchungQuelleErfolgreich) return false;
-
-        BudgetBuchung aufZielBudget = erstelleBudgetBuchung(transaktion, zielBudget, betrag);
-        return budgetBuchungService.erstelle(aufZielBudget, con);
-    }
-
     public boolean erzeugeWiederkehrendeTransaktionen(int jahr, int monat) throws SQLException
     {
         if (monat < 1 || monat > 12) throw new ValidationException("Der Monat muss zwischen 1 und 12 liegen.");
         if (jahr < 1972 || jahr > 2999) throw new ValidationException("Ungültiges Jahr.");
 
-        LocalDate                      gueltigZeitpunkt = transaktionWiederkehrendService.mapBuchungstag(jahr, monat, 1);
-        List<TransaktionWiederkehrend> alleGueltigen    = transaktionWiederkehrendService.getAlleGueltige(gueltigZeitpunkt);
+        LocalDate monatsanfang = LocalDate.of(jahr, monat, 1);
+        LocalDate monatsende   = monatsanfang.withDayOfMonth(monatsanfang.lengthOfMonth());
+
+        List<TransaktionWiederkehrend> alleGueltigen = transaktionWiederkehrendService.getAlleGueltige(monatsanfang, monatsende);
 
         boolean erfolgreich;
         int     angelegt = 0, uebersprungen = 0, fehlgeschlagen = 0;
 
-        for (TransaktionWiederkehrend transaktionWiederkehrend : alleGueltigen)
+        for (TransaktionWiederkehrend wiederkehrend : alleGueltigen)
         {
             try (DatabaseTransaction tr = new DatabaseTransaction())
             {
                 Connection con = tr.getConnection();
 
-                Transaktion transaktion      = mapToTransaktion(transaktionWiederkehrend, jahr, monat);
-                boolean     existiertBereits = (transaktionService.wiederkehrendeTransaktionExistiertBereits(transaktionWiederkehrend.getId(), transaktion.getPlanungsmonat()));
-                if (existiertBereits)
-                {
-                    uebersprungen++;
-                    continue;
-                }
+                Transaktion transaktion = mapToTransaktion(wiederkehrend, jahr, monat);
 
                 try
                 {
-                    erfolgreich = transaktionService.erstelle(transaktion, con);
-                    if (!erfolgreich) throw new SQLException("Transaktion konnte nicht erstellt werden.");
+                    if (transaktionService.wiederkehrendeTransaktionExistiertBereits(wiederkehrend.getId(), transaktion.getPlanungsmonat()))
+                    {
+                        uebersprungen++;
+                        continue;
+                    }
+
+                    List<Buchung>       buchungen       = new ArrayList<>();
+                    List<BudgetBuchung> budgetBuchungen = new ArrayList<>();
+                    BigDecimal          betrag          = wiederkehrend.getBetrag();
+
+                    // Kontobuchungen
+                    if (wiederkehrend.getKonto() != null)
+                    {
+                        if (wiederkehrend.getKontoZiel() != null)
+                        {
+                            buchungen.add(erstelleBuchung(transaktion, wiederkehrend.getKonto(), betrag.abs().negate()));
+                            buchungen.add(erstelleBuchung(transaktion, wiederkehrend.getKontoZiel(), betrag.abs()));
+                        }
+                        else
+                        {
+                            buchungen.add(erstelleBuchung(transaktion, wiederkehrend.getKonto(), betrag));
+                        }
+                    }
+
+                    // Budgetbuchungen
+                    if (wiederkehrend.getBudget() != null)
+                    {
+                        if (wiederkehrend.getBudgetZiel() != null)
+                        {
+                            budgetBuchungen.add(erstelleBudgetBuchung(transaktion, wiederkehrend.getBudget(), betrag.abs().negate()));
+                            budgetBuchungen.add(erstelleBudgetBuchung(transaktion, wiederkehrend.getBudgetZiel(), betrag.abs()));
+                        }
+                        else
+                        {
+                            budgetBuchungen.add(erstelleBudgetBuchung(transaktion, wiederkehrend.getBudget(), betrag));
+                        }
+                    }
+
+                    if (erstelleTransaktion(transaktion, buchungen, budgetBuchungen)) angelegt++;
+                    else fehlgeschlagen++;
                 }
                 catch (SQLException e)
                 {
@@ -261,42 +237,13 @@ public class FinanzenService
                     throw e;
                 }
 
-                if (transaktionWiederkehrend.getKonto() != null)
-                {
-                    if (transaktionWiederkehrend.getKontoZiel() != null) //wenn zielkonto vorhanden, dann ist es eine umbuchung
-                    {
-                        erfolgreich = kontenUmbuchen(transaktion, transaktionWiederkehrend.getBetrag(), transaktionWiederkehrend.getKonto(), transaktionWiederkehrend.getKontoZiel(), con);
-                        if (!erfolgreich) throw new SQLException("Umbuchung ist fehlgeschlagen.");
-                    }
-                    else //ansonsten einfache buchung
-                    {
-                        Buchung buchung = erstelleBuchung(transaktion, transaktionWiederkehrend.getKonto(), transaktionWiederkehrend.getBetrag());
-                        erfolgreich = buchungService.erstelle(buchung, con);
-                        if (!erfolgreich) throw new SQLException("Buchung konnte nicht erstellt werden.");
-                    }
-                }
-
-                if (transaktionWiederkehrend.getBudget() != null)
-                {
-                    if (transaktionWiederkehrend.getBudgetZiel() != null) //wenn zielbudget vorhanden, dann ist es eine budget umbuchung
-                    {
-                        erfolgreich = budgetsUmbuchen(transaktion, transaktionWiederkehrend.getBetrag(), transaktionWiederkehrend.getBudget(), transaktionWiederkehrend.getBudgetZiel(), con);
-                        if (!erfolgreich) throw new SQLException("Budget Umbuchung ist fehlgeschlagen.");
-                    }
-                    else //ansonsten einfache budget buchung
-                    {
-                        BudgetBuchung budgetBuchung = erstelleBudgetBuchung(transaktion, transaktionWiederkehrend.getBudget(), transaktionWiederkehrend.getBetrag());
-                        erfolgreich = budgetBuchungService.erstelle(budgetBuchung, con);
-                        if (!erfolgreich) throw new SQLException("BudgetBuchung konnte nicht erstellt werden.");
-                    }
-                }
                 tr.commit();
                 angelegt++;
             }
             catch (SQLException e)
             {
                 fehlgeschlagen++;
-                LOGGER.log(Level.WARNING, "Transaktion zu transaktion_wiederkehrend_id: {0}, {1} wurde nicht angelegt", new Object[] { transaktionWiederkehrend.getId(), transaktionWiederkehrend.getBeschreibung() });
+                LOGGER.log(Level.WARNING, "Transaktion zu transaktion_wiederkehrend_id: {0}, {1} wurde nicht angelegt", new Object[] { wiederkehrend.getId(), wiederkehrend.getBeschreibung() });
                 LOGGER.log(Level.WARNING, e.getMessage());
             }
         }
@@ -325,7 +272,7 @@ public class FinanzenService
     private Transaktion mapToTransaktion(TransaktionWiederkehrend wiederkehrend, int jahr, int monat)
     {
         LocalDate datum         = transaktionWiederkehrendService.mapBuchungstag(jahr, monat, wiederkehrend.getZahlungstag());
-        LocalDate planungsmonat = datum.plusDays(wiederkehrend.getPlanungsmonatVersatz());
+        LocalDate planungsmonat = datum.plusDays(wiederkehrend.getPlanungsmonatVersatz()).withDayOfMonth(1);
 
         Transaktion transaktion = new Transaktion();
         transaktion.setBeschreibung(wiederkehrend.getBeschreibung());
@@ -338,11 +285,20 @@ public class FinanzenService
 
     private void validiereTransaktion(Transaktion transaktion, List<Buchung> buchungen, List<BudgetBuchung> budgetBuchungen)
     {
-        if (buchungen == null || budgetBuchungen == null) throw new ValidationException("Die Buchungslisten dürfen nicht null sein.");
-        if (buchungen.isEmpty() && budgetBuchungen.isEmpty()) throw new ValidationException("Eine Transaktion benötigt mindestens eine Buchung.");
+        if (transaktion == null) throw new ValidationException("Die Transaktion darf nicht null sein.");
+        if (transaktion.getTransaktionsart() == null) throw new ValidationException("Die Transaktion benötigt eine Transaktionsart.");
 
-        for (Buchung buchung : buchungen) if (buchung == null) throw new ValidationException("Eine Buchung darf nicht null sein.");
-        for (BudgetBuchung budgetBuchung : budgetBuchungen) if (budgetBuchung == null) throw new ValidationException("Eine BudgetBuchung darf nicht null sein.");
+        validiereBuchungslisten(buchungen, budgetBuchungen);
+
+        switch (transaktion.getTransaktionsart().getId())
+        {
+            case 1, 3 -> validiereEinnahmeAusgabe(buchungen, budgetBuchungen);
+            case 2 -> validiereUmbuchung(buchungen, budgetBuchungen);
+            case 4 -> validiereBudgetzuweisung(buchungen, budgetBuchungen);
+            case 5 -> {
+            }
+            default -> throw new ValidationException("Unbekannte Transaktionsart.");
+        }
     }
 
     public Map<String, Object> getTransaktionMitBuchungen(long transaktion_id) throws SQLException
@@ -382,5 +338,60 @@ public class FinanzenService
 
         // andere Transaktionsarten Vorzeichen beibehalten
         return buchungsBetrag;
+    }
+
+    private void validiereEinnahmeAusgabe(List<Buchung> buchungen, List<BudgetBuchung> budgetBuchungen)
+    {
+        if (buchungen.isEmpty()) throw new ValidationException("Einnahmen und Ausgaben benötigen mindestens eine Kontobuchung.");
+
+        BigDecimal kontosumme  = BigDecimal.ZERO;
+        BigDecimal budgetsumme = BigDecimal.ZERO;
+
+        for (Buchung buchung : buchungen) kontosumme = kontosumme.add(buchung.getBetrag().abs());
+        for (BudgetBuchung budgetBuchung : budgetBuchungen) budgetsumme = budgetsumme.add(budgetBuchung.getBetrag().abs());
+
+        if (budgetsumme.compareTo(kontosumme) > 0) throw new ValidationException("Die Budgetbuchungen dürfen den Gesamtbetrag der Kontobuchungen nicht überschreiten.");
+    }
+
+    private void validiereUmbuchung(List<Buchung> buchungen, List<BudgetBuchung> budgetBuchungen)
+    {
+        if (buchungen.size() != 2) throw new ValidationException("Eine Umbuchung benötigt genau zwei Kontobuchungen.");
+        if (!budgetBuchungen.isEmpty()) throw new ValidationException("Eine Kontoumbuchung darf keine Budgetbuchungen enthalten.");
+
+        Buchung ersteBuchung  = buchungen.get(0);
+        Buchung zweiteBuchung = buchungen.get(1);
+
+        if (ersteBuchung.getKonto().getId() == zweiteBuchung.getKonto().getId()) throw new ValidationException("Quell- und Zielkonto müssen unterschiedlich sein.");
+
+        BigDecimal summe = ersteBuchung.getBetrag().add(zweiteBuchung.getBetrag());
+
+        if (summe.signum() != 0) throw new ValidationException("Die Summe einer Umbuchung muss 0 sein.");
+    }
+
+    private void validiereBudgetzuweisung(List<Buchung> buchungen, List<BudgetBuchung> budgetBuchungen)
+    {
+        if (!buchungen.isEmpty()) throw new ValidationException("Eine Budgetzuweisung darf keine Kontobuchungen enthalten.");
+        if (budgetBuchungen.isEmpty()) throw new ValidationException("Eine Budgetzuweisung benötigt mindestens eine Budgetbuchung.");
+    }
+
+    private void validiereBuchungslisten(List<Buchung> buchungen, List<BudgetBuchung> budgetBuchungen)
+    {
+        if (buchungen == null || budgetBuchungen == null) throw new ValidationException("Die Buchungslisten dürfen nicht null sein.");
+        if (buchungen.isEmpty() && budgetBuchungen.isEmpty()) throw new ValidationException("Eine Transaktion benötigt mindestens eine Buchung.");
+
+        for (Buchung buchung : buchungen)
+        {
+            if (buchung == null) throw new ValidationException("Eine Buchung darf nicht null sein.");
+            if (buchung.getKonto() == null || buchung.getKonto().getId() <= 0) throw new ValidationException("Ungültiges Buchungskonto.");
+            if (buchung.getBetrag() == null || buchung.getBetrag().signum() == 0) throw new ValidationException("Ungültiger Buchungsbetrag.");
+        }
+
+        for (BudgetBuchung budgetBuchung : budgetBuchungen)
+        {
+            if (budgetBuchung == null) throw new ValidationException("Eine BudgetBuchung darf nicht null sein.");
+            if (budgetBuchung.getBudget() == null || budgetBuchung.getBudget().getId() <= 0) throw new ValidationException("Ungültiges Buchungsbudget.");
+            if (budgetBuchung.getBetrag() == null || budgetBuchung.getBetrag().signum() == 0) throw new ValidationException("Ungültiger Budgetbuchungsbetrag.");
+        }
+
     }
 }

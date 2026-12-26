@@ -28,9 +28,9 @@ public class TransaktionWiederkehrendService
         return transaktionWiederkehrendRepository.getAlleGueltige();
     }
 
-    public List<TransaktionWiederkehrend> getAlleGueltige(LocalDate zeitpunkt) throws SQLException
+    public List<TransaktionWiederkehrend> getAlleGueltige(LocalDate monatsanfang, LocalDate monatsende) throws SQLException
     {
-        return transaktionWiederkehrendRepository.getAlleGueltige(zeitpunkt);
+        return transaktionWiederkehrendRepository.getAlleGueltige(monatsanfang, monatsende);
     }
 
     public TransaktionWiederkehrend getById(int transaktionWiederkehrend_id) throws SQLException
@@ -72,16 +72,21 @@ public class TransaktionWiederkehrendService
 
         if ((tw.getZahlungstag() < 1) || (tw.getZahlungstag() > 31)) throw new ValidationException("Der TransaktionWiederkehrendzahlungstag muss zwischen 1 und 31 liegen");
         if (tw.getGueltigAb() == null) throw new ValidationException("Das TransaktionWiederkehrend Gueltig ab Datum darf nicht leer sein.");
-        if ((tw.getGueltigBis() != null) && (tw.getGueltigBis().isBefore(tw.getGueltigAb()))) throw new ValidationException("Das TransaktionWiederkehrend Gueltig bis Datum darf kleiner als das Gültig ab Datum sein.");
+        if ((tw.getGueltigBis() != null) && (tw.getGueltigBis().isBefore(tw.getGueltigAb()))) throw new ValidationException("Das TransaktionWiederkehrend Gueltig bis Datum darf nicht kleiner als das Gültig ab Datum sein.");
 
         if (tw.getTransaktionsart() == null) throw new ValidationException("Die TransaktionWiederkehrend benötigt eine Transaktionsart.");
 
         if (tw.getKonto() == null && tw.getBudget() == null) throw new ValidationException("Es muss mindestens ein Konto oder Budget angegeben werden.");
+        if (tw.getKonto() != null && tw.getKonto().getId() <= 0) throw new ValidationException("Ungültige Konto-ID.");
 
+        if (tw.getKontoZiel() != null && tw.getKontoZiel().getId() <= 0) throw new ValidationException("Ungültige Zielkonto-ID.");
         if (tw.getKontoZiel() != null && tw.getKonto() == null) throw new ValidationException("Ein Zielkonto benötigt ein Quellkonto.");
         if (tw.getBudgetZiel() != null && tw.getBudget() == null) throw new ValidationException("Ein Zielbudget benötigt ein Quellbudget.");
 
         if (tw.getKonto() != null && tw.getKontoZiel() != null && tw.getKonto().getId() == tw.getKontoZiel().getId()) throw new ValidationException("Quellkonto und Zielkonto dürfen nicht identisch sein.");
+        
+        if (tw.getBudget() != null && tw.getBudget().getId() <= 0)  throw new ValidationException("Ungültige Budget-ID.");
+        if (tw.getBudgetZiel() != null && tw.getBudgetZiel().getId() <= 0) throw new ValidationException("Ungültige Zielbudget-ID.");
         if (tw.getBudget() != null && tw.getBudgetZiel() != null && tw.getBudget().getId() == tw.getBudgetZiel().getId()) throw new ValidationException("Quellbudget und Zielbudget dürfen nicht identisch sein.");
     }
     

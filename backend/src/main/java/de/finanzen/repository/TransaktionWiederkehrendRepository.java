@@ -74,23 +74,23 @@ public class TransaktionWiederkehrendRepository
 
     public List<TransaktionWiederkehrend> getAlleGueltige() throws SQLException 
     {
-        return getAlleGueltige(LocalDate.now());
+        return getAlleGueltige(LocalDate.now(), LocalDate.now().withDayOfMonth(LocalDate.now().lengthOfMonth()));
     }
 
-    public List<TransaktionWiederkehrend> getAlleGueltige(LocalDate zeitpunkt) throws SQLException
+    public List<TransaktionWiederkehrend> getAlleGueltige(LocalDate monatsanfang, LocalDate monatsende) throws SQLException
     {
         try (Connection con = DatabaseConnection.getConnection())
         {
-            return getAlleGueltige(con, zeitpunkt);
+            return getAlleGueltige(con, monatsanfang, monatsende);
         }
     }
 
     public List<TransaktionWiederkehrend> getAlleGueltige(Connection con) throws SQLException 
     {
-        return getAlleGueltige(con, LocalDate.now());
+        return getAlleGueltige(con, LocalDate.now(), LocalDate.now().withDayOfMonth(LocalDate.now().lengthOfMonth()));
     }
 
-    public List<TransaktionWiederkehrend> getAlleGueltige(Connection con, LocalDate zeitpunkt) throws SQLException
+    public List<TransaktionWiederkehrend> getAlleGueltige(Connection con, LocalDate monatsanfang, LocalDate monatsende) throws SQLException
     {
         String sql = "SELECT ";
         sql = sql +     "transaktion_wiederkehrend_id, ";
@@ -106,15 +106,15 @@ public class TransaktionWiederkehrendRepository
         sql = sql +     "gueltig_ab, ";
         sql = sql +     "gueltig_bis ";
         sql = sql + "FROM Transaktion_Wiederkehrend ";
-        sql = sql + "WHERE gueltig_ab <= ? ";
-        sql = sql + "AND (gueltig_bis >= ? OR gueltig_bis IS NULL)";
+        sql = sql + "WHERE (gueltig_bis >= ? OR gueltig_bis IS NULL) ";
+        sql = sql + "AND gueltig_ab <= ?";
 
         List<TransaktionWiederkehrend> transaktionen = new ArrayList<>();
 
         try (PreparedStatement stmt = con.prepareStatement(sql))
         {
-            stmt.setDate(1, java.sql.Date.valueOf(zeitpunkt));
-            stmt.setDate(2, java.sql.Date.valueOf(zeitpunkt));
+            stmt.setDate(1, java.sql.Date.valueOf(monatsanfang));
+            stmt.setDate(2, java.sql.Date.valueOf(monatsende));
             LOGGER.log(Level.FINE, "getAlleGueltige: Query Statement prepared.");
 
             try (ResultSet rs = stmt.executeQuery())
