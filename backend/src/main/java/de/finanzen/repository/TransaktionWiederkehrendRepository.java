@@ -6,6 +6,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.sql.Types;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.logging.Level;
@@ -71,37 +72,49 @@ public class TransaktionWiederkehrendRepository
         return null;
     }
 
-    public List<TransaktionWiederkehrend> getAlleGueltige() throws SQLException
+    public List<TransaktionWiederkehrend> getAlleGueltige() throws SQLException 
+    {
+        return getAlleGueltige(LocalDate.now());
+    }
+
+    public List<TransaktionWiederkehrend> getAlleGueltige(LocalDate zeitpunkt) throws SQLException
     {
         try (Connection con = DatabaseConnection.getConnection())
         {
-            return getAlleGueltige(con);
+            return getAlleGueltige(con, zeitpunkt);
         }
     }
 
-    public List<TransaktionWiederkehrend> getAlleGueltige(Connection con) throws SQLException
+    public List<TransaktionWiederkehrend> getAlleGueltige(Connection con) throws SQLException 
+    {
+        return getAlleGueltige(con, LocalDate.now());
+    }
+
+    public List<TransaktionWiederkehrend> getAlleGueltige(Connection con, LocalDate zeitpunkt) throws SQLException
     {
         String sql = "SELECT ";
-        sql = sql + "transaktion_wiederkehrend_id, ";
-        sql = sql + "transaktionsart_id, ";
-        sql = sql + "konto_id, ";
-        sql = sql + "konto_ziel_id, ";
-        sql = sql + "budget_id, ";
-        sql = sql + "budget_ziel_id, ";
-        sql = sql + "beschreibung, ";
-        sql = sql + "betrag, ";
-        sql = sql + "zahlungstag, ";
-        sql = sql + "planungsmonat_versatz, ";
-        sql = sql + "gueltig_ab, ";
-        sql = sql + "gueltig_bis ";
+        sql = sql +     "transaktion_wiederkehrend_id, ";
+        sql = sql +     "transaktionsart_id, ";
+        sql = sql +     "konto_id, ";
+        sql = sql +     "konto_ziel_id, ";
+        sql = sql +     "budget_id, ";
+        sql = sql +     "budget_ziel_id, ";
+        sql = sql +     "beschreibung, ";
+        sql = sql +     "betrag, ";
+        sql = sql +     "zahlungstag, ";
+        sql = sql +     "planungsmonat_versatz, ";
+        sql = sql +     "gueltig_ab, ";
+        sql = sql +     "gueltig_bis ";
         sql = sql + "FROM Transaktion_Wiederkehrend ";
-        sql = sql + "WHERE gueltig_ab <= CURRENT_DATE() ";
-        sql = sql + "AND (gueltig_bis >= CURRENT_DATE() OR gueltig_bis IS NULL)";
+        sql = sql + "WHERE gueltig_ab <= ? ";
+        sql = sql + "AND (gueltig_bis >= ? OR gueltig_bis IS NULL)";
 
         List<TransaktionWiederkehrend> transaktionen = new ArrayList<>();
 
         try (PreparedStatement stmt = con.prepareStatement(sql))
         {
+            stmt.setDate(1, java.sql.Date.valueOf(zeitpunkt));
+            stmt.setDate(2, java.sql.Date.valueOf(zeitpunkt));
             LOGGER.log(Level.FINE, "getAlleGueltige: Query Statement prepared.");
 
             try (ResultSet rs = stmt.executeQuery())

@@ -28,6 +28,11 @@ public class TransaktionWiederkehrendService
         return transaktionWiederkehrendRepository.getAlleGueltige();
     }
 
+    public List<TransaktionWiederkehrend> getAlleGueltige(LocalDate zeitpunkt) throws SQLException
+    {
+        return transaktionWiederkehrendRepository.getAlleGueltige(zeitpunkt);
+    }
+
     public TransaktionWiederkehrend getById(int transaktionWiederkehrend_id) throws SQLException
     {
         if (transaktionWiederkehrend_id <= 0) throw new ValidationException("Die TransaktionWiederkehrend-ID muss größer als 0 sein.");

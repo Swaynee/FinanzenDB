@@ -2,7 +2,10 @@ package de.finanzen.api;
 
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.regex.Pattern;
 
 import com.google.gson.Gson;
@@ -100,5 +103,23 @@ public class HttpRequest
         {
             throw new HttpException(400, "Ungültige ID.");
         }
+    }
+
+    public static Map<String, String> readQueryParameter(HttpExchange exchange)
+    {
+        Map<String, String> parameter = new HashMap<>();
+        String              query     = exchange.getRequestURI().getRawQuery();
+        if (query == null || query.isEmpty()) return parameter;
+
+        for (String eintrag : query.split("&"))
+        {
+            String[] teile = eintrag.split("=", 2);
+            String   name  = URLDecoder.decode(teile[0], StandardCharsets.UTF_8);
+            String   wert  = "";
+            if (teile.length == 2) wert = URLDecoder.decode(teile[1], StandardCharsets.UTF_8);
+            if (parameter.containsKey(name)) throw new HttpException(400, "Query-Parameter mehrfach angegeben: " + name);
+            parameter.put(name, wert);
+        }
+        return parameter;
     }
 }

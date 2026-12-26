@@ -25,18 +25,18 @@ import de.finanzen.service.TransaktionService;
 public class TransaktionController implements HttpHandler
 {
     private final TransaktionService transaktionService;
-    private final FinanzenService finanzenService;
-    private static final String BASIS_PFAD = "/api/transaktionen";
+    private final FinanzenService    finanzenService;
+    private static final String      BASIS_PFAD = "/api/transaktionen";
 
-    private static final Set<String> REQUEST_FELDER = Set.of("transaktion","buchungen","budgetBuchungen");
-    private static final Set<String> TRANSAKTION_FELDER = Set.of("transaktionsart","datum","planungsmonat","beschreibung");
-    private static final Set<String> BUCHUNG_FELDER = Set.of("buchung_id", "konto", "betrag");
+    private static final Set<String> REQUEST_FELDER        = Set.of("transaktion", "buchungen", "budgetBuchungen");
+    private static final Set<String> TRANSAKTION_FELDER    = Set.of("transaktionsart", "datum", "planungsmonat", "beschreibung");
+    private static final Set<String> BUCHUNG_FELDER        = Set.of("buchung_id", "konto", "betrag");
     private static final Set<String> BUDGET_BUCHUNG_FELDER = Set.of("budget_buchung_id", "budget", "betrag");
 
     public TransaktionController(TransaktionService transaktionService, FinanzenService finanzenService)
     {
         this.transaktionService = transaktionService;
-        this.finanzenService = finanzenService;
+        this.finanzenService    = finanzenService;
     }
 
     @Override
@@ -46,13 +46,12 @@ public class TransaktionController implements HttpHandler
         {
             switch (exchange.getRequestMethod())
             {
-                case "GET"    -> handleGet(exchange);
-                case "POST"   -> handlePost(exchange);
-                case "PUT"    -> handlePut(exchange);
+                case "GET" -> handleGet(exchange);
+                case "POST" -> handlePost(exchange);
+                case "PUT" -> handlePut(exchange);
                 case "DELETE" -> handleDelete(exchange);
 
-                default ->
-                {
+                default -> {
                     exchange.getResponseHeaders().set("Allow", "GET, POST, PUT, DELETE");
                     throw new HttpException(405, "HTTP-Methode nicht erlaubt.");
                 }
@@ -63,7 +62,6 @@ public class TransaktionController implements HttpHandler
             throw new RuntimeException("Datenbankfehler im TransaktionController.", e);
         }
     }
-
 
     private void handleGet(HttpExchange exchange) throws SQLException, IOException
     {
@@ -95,11 +93,11 @@ public class TransaktionController implements HttpHandler
         JsonObject json = HttpRequest.readJSONObject(exchange);
         validiereRequest(json);
 
-        Transaktion transaktion = JSONConfig.getGson().fromJson(json.getAsJsonObject("transaktion"),Transaktion.class);
-        List<Buchung> buchungen = Arrays.asList(JSONConfig.getGson().fromJson(json.getAsJsonArray("buchungen"),Buchung[].class));
-        List<BudgetBuchung> budgetBuchungen = Arrays.asList(JSONConfig.getGson().fromJson(json.getAsJsonArray("budgetBuchungen"),BudgetBuchung[].class));
+        Transaktion         transaktion     = JSONConfig.getGson().fromJson(json.getAsJsonObject("transaktion"), Transaktion.class);
+        List<Buchung>       buchungen       = Arrays.asList(JSONConfig.getGson().fromJson(json.getAsJsonArray("buchungen"), Buchung[].class));
+        List<BudgetBuchung> budgetBuchungen = Arrays.asList(JSONConfig.getGson().fromJson(json.getAsJsonArray("budgetBuchungen"), BudgetBuchung[].class));
 
-        boolean erfolgreich = finanzenService.erstelleTransaktion(transaktion,buchungen,budgetBuchungen);
+        boolean erfolgreich = finanzenService.erstelleTransaktion(transaktion, buchungen, budgetBuchungen);
         if (!erfolgreich) throw new HttpException(500, "Transaktion konnte nicht erstellt werden.");
 
         long id = transaktion.getId();
@@ -116,8 +114,8 @@ public class TransaktionController implements HttpHandler
         JsonObject json = HttpRequest.readJSONObject(exchange);
         validiereRequest(json);
 
-        Transaktion transaktion = JSONConfig.getGson().fromJson(json.getAsJsonObject("transaktion"), Transaktion.class);
-        List<Buchung> buchungen = Arrays.asList(JSONConfig.getGson().fromJson(json.getAsJsonArray("buchungen"), Buchung[].class));
+        Transaktion         transaktion     = JSONConfig.getGson().fromJson(json.getAsJsonObject("transaktion"), Transaktion.class);
+        List<Buchung>       buchungen       = Arrays.asList(JSONConfig.getGson().fromJson(json.getAsJsonArray("buchungen"), Buchung[].class));
         List<BudgetBuchung> budgetBuchungen = Arrays.asList(JSONConfig.getGson().fromJson(json.getAsJsonArray("budgetBuchungen"), BudgetBuchung[].class));
 
         transaktion.setId(id);
@@ -137,14 +135,16 @@ public class TransaktionController implements HttpHandler
         exchange.sendResponseHeaders(204, -1);
     }
 
-
     private void handleGenerieren(HttpExchange exchange) throws SQLException, IOException
     {
-        boolean erfolgreich = finanzenService.erzeugeWiederkehrendeTransaktionen();
+        Map<String, String> parameter = HttpRequest.readQueryParameter(exchange);
+        int                 jahr      = Integer.parseInt(parameter.get("jahr"));
+        int                 monat     = Integer.parseInt(parameter.get("monat"));
 
-        HttpResponse.sendJSON(exchange, 200, Map.of("erfolgreich", erfolgreich,"meldung", erfolgreich ? "Generierung erfolgreich abgeschlossen.": "Generierung abgeschlossen. Mindestens eine Transaktion ist fehlgeschlagen."));
+        boolean erfolgreich = finanzenService.erzeugeWiederkehrendeTransaktionen(jahr, monat);
+
+        HttpResponse.sendJSON(exchange, 200, Map.of("erfolgreich", erfolgreich, "meldung", erfolgreich ? "Generierung erfolgreich abgeschlossen." : "Generierung abgeschlossen. Mindestens eine Transaktion ist fehlgeschlagen."));
     }
-
 
     private void validiereRequest(JsonObject json)
     {
@@ -193,6 +193,6 @@ public class TransaktionController implements HttpHandler
             JSONConfig.validiereReferenz(budgetBuchung, "budget", "budget_id", false);
             JSONConfig.validiereBigDecimal(budgetBuchung, "betrag", false);
         }
-            }
+    }
 
 }

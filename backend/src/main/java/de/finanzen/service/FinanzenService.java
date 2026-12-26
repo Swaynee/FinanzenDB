@@ -22,21 +22,20 @@ import de.finanzen.model.Konto;
 import de.finanzen.model.Transaktion;
 import de.finanzen.model.TransaktionWiederkehrend;
 
-
-public class FinanzenService 
+public class FinanzenService
 {
-    private static final Logger                     LOGGER = Logger.getLogger(FinanzenService.class.getName());
-    private final TransaktionService                transaktionService;
-    private final BuchungService                    buchungService;
-    private final BudgetBuchungService              budgetBuchungService;
-    private final TransaktionWiederkehrendService   transaktionWiederkehrendService;
-    
+    private static final Logger                   LOGGER = Logger.getLogger(FinanzenService.class.getName());
+    private final TransaktionService              transaktionService;
+    private final BuchungService                  buchungService;
+    private final BudgetBuchungService            budgetBuchungService;
+    private final TransaktionWiederkehrendService transaktionWiederkehrendService;
+
     public FinanzenService(TransaktionService transaktionService, BuchungService buchungService, BudgetBuchungService budgetBuchungService, TransaktionWiederkehrendService transaktionWiederkehrendService)
     {
-        this.transaktionService                 = transaktionService;
-        this.buchungService                     = buchungService;
-        this.budgetBuchungService               = budgetBuchungService;
-        this.transaktionWiederkehrendService    = transaktionWiederkehrendService;
+        this.transaktionService              = transaktionService;
+        this.buchungService                  = buchungService;
+        this.budgetBuchungService            = budgetBuchungService;
+        this.transaktionWiederkehrendService = transaktionWiederkehrendService;
     }
 
     public boolean erstelleTransaktion(Transaktion transaktion, List<Buchung> buchungen, List<BudgetBuchung> budgetBuchungen) throws SQLException
@@ -46,12 +45,12 @@ public class FinanzenService
         try (DatabaseTransaction tr = new DatabaseTransaction())
         {
             Connection con = tr.getConnection();
-            boolean transaktionErfolgreich, buchungErfolgreich, budgetBuchungErfolgreich;
+            boolean    transaktionErfolgreich, buchungErfolgreich, budgetBuchungErfolgreich;
 
             transaktionErfolgreich = transaktionService.erstelle(transaktion, con);
             if (!transaktionErfolgreich) return false;
 
-            for (Buchung buchung : buchungen) 
+            for (Buchung buchung : buchungen)
             {
                 buchung.setTransaktion(transaktion);
 
@@ -59,20 +58,20 @@ public class FinanzenService
                 if (!buchungErfolgreich) return false;
             }
 
-            for (BudgetBuchung budgetBuchung : budgetBuchungen) 
+            for (BudgetBuchung budgetBuchung : budgetBuchungen)
             {
                 budgetBuchung.setTransaktion(transaktion);
 
                 budgetBuchungErfolgreich = budgetBuchungService.erstelle(budgetBuchung, con);
                 if (!budgetBuchungErfolgreich) return false;
             }
-            
+
             tr.commit();
             return true;
         }
     }
 
-    public boolean aktualisiereTransaktion(Transaktion transaktion, List<Buchung> buchungen,List<BudgetBuchung> budgetBuchungen) throws SQLException 
+    public boolean aktualisiereTransaktion(Transaktion transaktion, List<Buchung> buchungen, List<BudgetBuchung> budgetBuchungen) throws SQLException
     {
         validiereBuchungslisten(buchungen, budgetBuchungen);
 
@@ -97,7 +96,7 @@ public class FinanzenService
     {
         List<Buchung> vorhandeneBuchungen = buchungService.getByTransaktionId(transaktion.getId(), con);
 
-        Set<Long> vorhandeneIds = new HashSet<>();
+        Set<Long> vorhandeneIds  = new HashSet<>();
         Set<Long> uebergebeneIds = new HashSet<>();
 
         for (Buchung buchung : vorhandeneBuchungen) vorhandeneIds.add(buchung.getId());
@@ -106,7 +105,7 @@ public class FinanzenService
         {
             buchung.setTransaktion(transaktion);
 
-            if (buchung.getId() == 0) 
+            if (buchung.getId() == 0)
             {
                 if (!buchungService.erstelle(buchung, con)) return false;
             }
@@ -132,7 +131,7 @@ public class FinanzenService
     {
         List<BudgetBuchung> vorhandeneBudgetBuchungen = budgetBuchungService.getByTransaktionId(transaktion.getId(), con);
 
-        Set<Long> vorhandeneIds = new HashSet<>();
+        Set<Long> vorhandeneIds  = new HashSet<>();
         Set<Long> uebergebeneIds = new HashSet<>();
 
         for (BudgetBuchung budgetBuchung : vorhandeneBudgetBuchungen) vorhandeneIds.add(budgetBuchung.getId());
@@ -163,8 +162,6 @@ public class FinanzenService
         return true;
     }
 
-
-    
     public boolean kontenUmbuchen(Transaktion transaktion, BigDecimal betrag, Konto quellKonto, Konto zielKonto) throws SQLException
     {
         try (DatabaseTransaction tr = new DatabaseTransaction())
@@ -194,13 +191,12 @@ public class FinanzenService
         return buchungService.erstelle(aufZielKonto, con);
     }
 
-
     public boolean budgetsUmbuchen(Transaktion transaktion, BigDecimal betrag, Budget quellBudget, Budget zielBudget) throws SQLException
     {
         try (DatabaseTransaction tr = new DatabaseTransaction())
         {
             Connection con = tr.getConnection();
-            
+
             boolean transaktionErfolgreich = transaktionService.erstelle(transaktion, con);
             if (!transaktionErfolgreich) return false;
 
@@ -224,22 +220,27 @@ public class FinanzenService
         return budgetBuchungService.erstelle(aufZielBudget, con);
     }
 
-
     public boolean erzeugeWiederkehrendeTransaktionen(int jahr, int monat) throws SQLException
     {
-        List<TransaktionWiederkehrend> alleGueltigen = transaktionWiederkehrendService.getAlleGueltige();
+        if (monat < 1 || monat > 12) throw new ValidationException("Der Monat muss zwischen 1 und 12 liegen.");
+        if (jahr < 1972 || jahr > 2999) throw new ValidationException("Ungültiges Jahr.");
+
+        LocalDate                      gueltigZeitpunkt = transaktionWiederkehrendService.mapBuchungstag(jahr, monat, 1);
+        List<TransaktionWiederkehrend> alleGueltigen    = transaktionWiederkehrendService.getAlleGueltige(gueltigZeitpunkt);
+
         boolean erfolgreich;
-        int angelegt = 0,uebersprungen = 0, fehlgeschlagen = 0;
-        
-        for (TransaktionWiederkehrend transaktionWiederkehrend : alleGueltigen) 
+        int     angelegt = 0, uebersprungen = 0, fehlgeschlagen = 0;
+
+        for (TransaktionWiederkehrend transaktionWiederkehrend : alleGueltigen)
         {
-            try (DatabaseTransaction tr = new DatabaseTransaction()) 
+            try (DatabaseTransaction tr = new DatabaseTransaction())
             {
                 Connection con = tr.getConnection();
 
-                Transaktion transaktion     = mapToTransaktion(transaktionWiederkehrend, jahr, monat);
-                boolean existiertBereits    = (transaktionService.wiederkehrendeTransaktionExistiertBereits(transaktionWiederkehrend.getId(), transaktion.getPlanungsmonat()));
-                if (existiertBereits) {
+                Transaktion transaktion      = mapToTransaktion(transaktionWiederkehrend, jahr, monat);
+                boolean     existiertBereits = (transaktionService.wiederkehrendeTransaktionExistiertBereits(transaktionWiederkehrend.getId(), transaktion.getPlanungsmonat()));
+                if (existiertBereits)
+                {
                     uebersprungen++;
                     continue;
                 }
@@ -259,31 +260,31 @@ public class FinanzenService
                     throw e;
                 }
 
-                if (transaktionWiederkehrend.getKonto() != null) 
+                if (transaktionWiederkehrend.getKonto() != null)
                 {
                     if (transaktionWiederkehrend.getKontoZiel() != null) //wenn zielkonto vorhanden, dann ist es eine umbuchung
                     {
-                        erfolgreich = kontenUmbuchen(transaktion,transaktionWiederkehrend.getBetrag(),transaktionWiederkehrend.getKonto(),transaktionWiederkehrend.getKontoZiel(), con);
+                        erfolgreich = kontenUmbuchen(transaktion, transaktionWiederkehrend.getBetrag(), transaktionWiederkehrend.getKonto(), transaktionWiederkehrend.getKontoZiel(), con);
                         if (!erfolgreich) throw new SQLException("Umbuchung ist fehlgeschlagen.");
                     }
                     else //ansonsten einfache buchung
                     {
-                        Buchung buchung = erstelleBuchung(transaktion,transaktionWiederkehrend.getKonto(),transaktionWiederkehrend.getBetrag());
+                        Buchung buchung = erstelleBuchung(transaktion, transaktionWiederkehrend.getKonto(), transaktionWiederkehrend.getBetrag());
                         erfolgreich = buchungService.erstelle(buchung, con);
                         if (!erfolgreich) throw new SQLException("Buchung konnte nicht erstellt werden.");
                     }
                 }
-                
-                if (transaktionWiederkehrend.getBudget() != null) 
+
+                if (transaktionWiederkehrend.getBudget() != null)
                 {
                     if (transaktionWiederkehrend.getBudgetZiel() != null) //wenn zielbudget vorhanden, dann ist es eine budget umbuchung
                     {
-                        erfolgreich = budgetsUmbuchen(transaktion,transaktionWiederkehrend.getBetrag(),transaktionWiederkehrend.getBudget(),transaktionWiederkehrend.getBudgetZiel(), con);
+                        erfolgreich = budgetsUmbuchen(transaktion, transaktionWiederkehrend.getBetrag(), transaktionWiederkehrend.getBudget(), transaktionWiederkehrend.getBudgetZiel(), con);
                         if (!erfolgreich) throw new SQLException("Budget Umbuchung ist fehlgeschlagen.");
                     }
                     else //ansonsten einfache budget buchung
                     {
-                        BudgetBuchung budgetBuchung = erstelleBudgetBuchung(transaktion,transaktionWiederkehrend.getBudget(),transaktionWiederkehrend.getBetrag());
+                        BudgetBuchung budgetBuchung = erstelleBudgetBuchung(transaktion, transaktionWiederkehrend.getBudget(), transaktionWiederkehrend.getBetrag());
                         erfolgreich = budgetBuchungService.erstelle(budgetBuchung, con);
                         if (!erfolgreich) throw new SQLException("BudgetBuchung konnte nicht erstellt werden.");
                     }
@@ -294,15 +295,15 @@ public class FinanzenService
             catch (SQLException e)
             {
                 fehlgeschlagen++;
-                LOGGER.log(Level.WARNING, "Transaktion zu transaktion_wiederkehrend_id: {0}, {1} wurde nicht angelegt", new Object[]{transaktionWiederkehrend.getId(), transaktionWiederkehrend.getBeschreibung()});
+                LOGGER.log(Level.WARNING, "Transaktion zu transaktion_wiederkehrend_id: {0}, {1} wurde nicht angelegt", new Object[] { transaktionWiederkehrend.getId(), transaktionWiederkehrend.getBeschreibung() });
                 LOGGER.log(Level.WARNING, e.getMessage());
             }
         }
-        LOGGER.log(Level.INFO, "Generierung der Transaktionen aus WiederkehrendeTransaktionen abgeschlossen: Erstellt: {0}, Übersprungen: {1}, Fehlgeschlagen: {2}",new Object[]{angelegt, uebersprungen, fehlgeschlagen});
+        LOGGER.log(Level.INFO, "Generierung der Transaktionen aus WiederkehrendeTransaktionen abgeschlossen: Erstellt: {0}, Übersprungen: {1}, Fehlgeschlagen: {2}", new Object[] { angelegt, uebersprungen, fehlgeschlagen });
         return (fehlgeschlagen == 0);
     }
 
-    private Buchung erstelleBuchung(Transaktion transaktion, Konto konto, BigDecimal betrag) 
+    private Buchung erstelleBuchung(Transaktion transaktion, Konto konto, BigDecimal betrag)
     {
         Buchung buchung = new Buchung();
         buchung.setTransaktion(transaktion);
@@ -311,7 +312,7 @@ public class FinanzenService
         return buchung;
     }
 
-    private BudgetBuchung erstelleBudgetBuchung(Transaktion transaktion, Budget budget, BigDecimal betrag) 
+    private BudgetBuchung erstelleBudgetBuchung(Transaktion transaktion, Budget budget, BigDecimal betrag)
     {
         BudgetBuchung budgetBuchung = new BudgetBuchung();
         budgetBuchung.setTransaktion(transaktion);
@@ -320,10 +321,9 @@ public class FinanzenService
         return budgetBuchung;
     }
 
-    
-    private Transaktion mapToTransaktion(TransaktionWiederkehrend wiederkehrend, int jahr, int monat) 
+    private Transaktion mapToTransaktion(TransaktionWiederkehrend wiederkehrend, int jahr, int monat)
     {
-        LocalDate datum = transaktionWiederkehrendService.mapBuchungstag(jahr, monat, wiederkehrend.getZahlungstag());
+        LocalDate datum         = transaktionWiederkehrendService.mapBuchungstag(jahr, monat, wiederkehrend.getZahlungstag());
         LocalDate planungsmonat = datum.plusDays(wiederkehrend.getPlanungsmonatVersatz());
 
         Transaktion transaktion = new Transaktion();

@@ -2,6 +2,7 @@ package de.finanzen.controller;
 
 import java.io.IOException;
 import java.sql.SQLException;
+import java.time.LocalDate;
 import java.util.Set;
 
 import com.google.gson.JsonObject;
@@ -61,10 +62,10 @@ public class TransaktionWiederkehrendController implements HttpHandler
         }
 
         int                      id          = HttpRequest.readId(exchange, BASIS_PFAD);
-        TransaktionWiederkehrend transaktion = transaktionWiederkehrendService.getById(id);
-        if (transaktion == null) throw new EntityNotFoundException("Wiederkehrende Transaktion nicht gefunden.");
+        TransaktionWiederkehrend wiederkehrend = transaktionWiederkehrendService.getById(id);
+        if (wiederkehrend == null) throw new EntityNotFoundException("Wiederkehrende Transaktion nicht gefunden.");
 
-        HttpResponse.sendJSON(exchange, 200, transaktion);
+        HttpResponse.sendJSON(exchange, 200, wiederkehrend);
     }
 
     private void handlePost(HttpExchange exchange) throws SQLException, IOException
@@ -74,14 +75,14 @@ public class TransaktionWiederkehrendController implements HttpHandler
         JsonObject json = HttpRequest.readJSONObject(exchange);
         validiereJsonFelder(json, false);
 
-        TransaktionWiederkehrend transaktion = JSONConfig.getGson().fromJson(json, TransaktionWiederkehrend.class);
-        if (!transaktionWiederkehrendService.erstelle(transaktion)) throw new HttpException(500, "Wiederkehrende Transaktion konnte nicht erstellt werden.");
+        TransaktionWiederkehrend wiederkehrend = JSONConfig.getGson().fromJson(json, TransaktionWiederkehrend.class);
+        if (!transaktionWiederkehrendService.erstelle(wiederkehrend)) throw new HttpException(500, "Wiederkehrende Transaktion konnte nicht erstellt werden.");
 
-        transaktion = transaktionWiederkehrendService.getById(transaktion.getId());
+        wiederkehrend = transaktionWiederkehrendService.getById(wiederkehrend.getId());
 
-        exchange.getResponseHeaders().set("Location", BASIS_PFAD + "/" + transaktion.getId());
+        exchange.getResponseHeaders().set("Location", BASIS_PFAD + "/" + wiederkehrend.getId());
 
-        HttpResponse.sendJSON(exchange, 201, transaktion);
+        HttpResponse.sendJSON(exchange, 201, wiederkehrend);
     }
 
     private void handlePut(HttpExchange exchange) throws SQLException, IOException
@@ -91,13 +92,13 @@ public class TransaktionWiederkehrendController implements HttpHandler
         JsonObject json = HttpRequest.readJSONObject(exchange);
         validiereJsonFelder(json, true);
 
-        TransaktionWiederkehrend transaktion = JSONConfig.getGson().fromJson(json, TransaktionWiederkehrend.class);
-        transaktion.setId(id);
-        if (!transaktionWiederkehrendService.aktualisiere(transaktion)) throw new HttpException(500, "Wiederkehrende Transaktion konnte nicht aktualisiert werden.");
+        TransaktionWiederkehrend wiederkehrend = JSONConfig.getGson().fromJson(json, TransaktionWiederkehrend.class);
+        wiederkehrend.setId(id);
+        if (!transaktionWiederkehrendService.aktualisiere(wiederkehrend)) throw new HttpException(500, "Wiederkehrende Transaktion konnte nicht aktualisiert werden.");
 
-        transaktion = transaktionWiederkehrendService.getById(transaktion.getId());
+        wiederkehrend = transaktionWiederkehrendService.getById(wiederkehrend.getId());
 
-        HttpResponse.sendJSON(exchange, 200, transaktion);
+        HttpResponse.sendJSON(exchange, 200, wiederkehrend);
     }
 
     private void validiereJsonFelder(JsonObject json, boolean vollstaendig)
