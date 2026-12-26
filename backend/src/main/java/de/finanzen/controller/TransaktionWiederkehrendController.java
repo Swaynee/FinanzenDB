@@ -2,7 +2,6 @@ package de.finanzen.controller;
 
 import java.io.IOException;
 import java.sql.SQLException;
-import java.time.LocalDate;
 import java.util.Set;
 
 import com.google.gson.JsonObject;
