@@ -58,17 +58,17 @@ public class Main
             TransaktionsartController transaktionsartController = new TransaktionsartController(transaktionsartService);
 
             TransaktionWiederkehrendRepository transaktionWiederkehrendRepository = new TransaktionWiederkehrendRepository(transaktionsartRepository, kontoRepository, budgetRepository);
-            TransaktionWiederkehrendService    transaktionWiederkehrendService    = new TransaktionWiederkehrendService(transaktionWiederkehrendRepository);
+            TransaktionWiederkehrendService    transaktionWiederkehrendService    = new TransaktionWiederkehrendService(transaktionWiederkehrendRepository, transaktionsartRepository, kontoRepository, budgetRepository);
             TransaktionWiederkehrendController transaktionWiederkehrendController = new TransaktionWiederkehrendController(transaktionWiederkehrendService);
 
             TransaktionRepository transaktionRepository = new TransaktionRepository(transaktionsartRepository, transaktionWiederkehrendRepository);
-            TransaktionService    transaktionService    = new TransaktionService(transaktionRepository);
+            TransaktionService    transaktionService    = new TransaktionService(transaktionRepository, transaktionsartRepository);
 
             BuchungRepository buchungRepository = new BuchungRepository(transaktionRepository, kontoRepository);
-            BuchungService    buchungService    = new BuchungService(buchungRepository);
+            BuchungService    buchungService    = new BuchungService(buchungRepository, kontoRepository);
 
             BudgetBuchungRepository budgetBuchungRepository = new BudgetBuchungRepository(transaktionRepository, budgetRepository);
-            BudgetBuchungService    budgetBuchungService    = new BudgetBuchungService(budgetBuchungRepository);
+            BudgetBuchungService    budgetBuchungService    = new BudgetBuchungService(budgetBuchungRepository, budgetRepository);
 
             FinanzenService       finanzenService       = new FinanzenService(transaktionService, buchungService, budgetBuchungService, transaktionWiederkehrendService);
             TransaktionController transaktionController = new TransaktionController(transaktionService, finanzenService);

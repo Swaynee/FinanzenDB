@@ -10,17 +10,28 @@ import java.util.logging.Logger;
 
 import de.finanzen.exception.EntityNotFoundException;
 import de.finanzen.exception.ValidationException;
+import de.finanzen.model.Budget;
+import de.finanzen.model.Konto;
 import de.finanzen.model.TransaktionWiederkehrend;
+import de.finanzen.repository.BudgetRepository;
+import de.finanzen.repository.KontoRepository;
 import de.finanzen.repository.TransaktionWiederkehrendRepository;
+import de.finanzen.repository.TransaktionsartRepository;
 
 public class TransaktionWiederkehrendService
 {
     private static final Logger                      LOGGER = Logger.getLogger(TransaktionWiederkehrendService.class.getName());
     private final TransaktionWiederkehrendRepository transaktionWiederkehrendRepository;
+    private final TransaktionsartRepository          transaktionsartRepository;
+    private final KontoRepository                    kontoRepository;
+    private final BudgetRepository                   budgetRepository;
 
-    public TransaktionWiederkehrendService(TransaktionWiederkehrendRepository transaktionWiederkehrendRepository)
+    public TransaktionWiederkehrendService(TransaktionWiederkehrendRepository transaktionWiederkehrendRepository, TransaktionsartRepository transaktionsartRepository, KontoRepository kontoRepository, BudgetRepository budgetRepository)
     {
         this.transaktionWiederkehrendRepository = transaktionWiederkehrendRepository;
+        this.transaktionsartRepository          = transaktionsartRepository;
+        this.kontoRepository                    = kontoRepository;
+        this.budgetRepository                   = budgetRepository;
     }
 
     public List<TransaktionWiederkehrend> getAlleGueltige() throws SQLException
@@ -64,7 +75,7 @@ public class TransaktionWiederkehrendService
         return erfolgreich;
     }
 
-    private void validiere(TransaktionWiederkehrend tw)
+    private void validiere(TransaktionWiederkehrend tw) throws SQLException
     {
         if (tw == null) throw new ValidationException("Die TransaktionWiederkehrend darf nicht null sein.");
         if (tw.getBeschreibung() == null || tw.getBeschreibung().isBlank()) throw new ValidationException("Der TransaktionWiederkehrendsbeschreibung darf nicht leer sein.");
@@ -91,7 +102,30 @@ public class TransaktionWiederkehrendService
 
         if (tw.getBeschreibung().length() > 255) throw new ValidationException("Die Beschreibung darf maximal 255 Zeichen besitzen.");
         if (tw.getPlanungsmonatVersatz() < -31 || tw.getPlanungsmonatVersatz() > 31) throw new ValidationException("Der Planungsmonatversatz muss zwischen -31 und 31 liegen.");
-        
+
+        if (transaktionsartRepository.getById(tw.getTransaktionsart().getId()) == null) throw new ValidationException("Die Transaktionsart existiert nicht.");
+
+        validiereKonto(tw.getKonto());
+        validiereKonto(tw.getKontoZiel());
+
+        validiereBudget(tw.getBudget());
+        validiereBudget(tw.getBudgetZiel());
+    }
+
+    private void validiereKonto(Konto konto) throws SQLException
+    {
+        if (konto == null) return;
+        Konto vorhanden = kontoRepository.getById(konto.getId());
+        if (vorhanden == null) throw new ValidationException("Das Konto existiert nicht.");
+        if (!vorhanden.istAktiv()) throw new ValidationException("Das Konto ist deaktiviert.");
+    }
+
+    private void validiereBudget(Budget budget) throws SQLException
+    {
+        if (budget == null) return;
+        Budget vorhanden = budgetRepository.getById(budget.getId());
+        if (vorhanden == null) throw new ValidationException("Das Budget existiert nicht.");
+        if (!vorhanden.istAktiv()) throw new ValidationException("Das Budget ist deaktiviert.");
     }
 
     public LocalDate mapBuchungstag(int zahlungsjahr, int zahlungsmonat, int zahlungstag)

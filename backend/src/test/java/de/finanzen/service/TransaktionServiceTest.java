@@ -14,17 +14,20 @@ import static org.mockito.Mockito.when;
 import de.finanzen.model.Transaktion;
 import de.finanzen.model.Transaktionsart;
 import de.finanzen.repository.TransaktionRepository;
+import de.finanzen.repository.TransaktionsartRepository;
 
 public class TransaktionServiceTest
 {
-    private TransaktionRepository   transaktionRepository;
-    private TransaktionService      transaktionService;
+    private TransaktionRepository     transaktionRepository;
+    private TransaktionsartRepository transaktionsartRepository;
+    private TransaktionService        transaktionService;
 
     @BeforeEach
     void setUp()
     {
-        transaktionRepository = mock(TransaktionRepository.class);
-        transaktionService = new TransaktionService(transaktionRepository);
+        transaktionRepository     = mock(TransaktionRepository.class);
+        transaktionsartRepository = mock(TransaktionsartRepository.class);
+        transaktionService        = new TransaktionService(transaktionRepository, transaktionsartRepository);
     }
 
     @Test
