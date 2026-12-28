@@ -7,19 +7,24 @@ import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
+import de.finanzen.database.DatabaseConnection;
 import de.finanzen.exception.EntityNotFoundException;
 import de.finanzen.exception.ValidationException;
 import de.finanzen.model.Buchung;
+import de.finanzen.model.Konto;
 import de.finanzen.repository.BuchungRepository;
+import de.finanzen.repository.KontoRepository;
 
 public class BuchungService
 {
     private static final Logger     LOGGER = Logger.getLogger(BuchungService.class.getName());
     private final BuchungRepository buchungRepository;
+    private final KontoRepository   kontoRepository;
 
-    public BuchungService(BuchungRepository buchungRepository)
+    public BuchungService(BuchungRepository buchungRepository, KontoRepository kontoRepository)
     {
         this.buchungRepository = buchungRepository;
+        this.kontoRepository   = kontoRepository;
     }
 
     public List<Buchung> getAlle() throws SQLException
@@ -35,22 +40,17 @@ public class BuchungService
 
     public boolean erstelle(Buchung buchung) throws SQLException
     {
-        validiere(buchung);
-        if (buchung.getId() != 0) throw new ValidationException("Eine neue Buchung darf noch keine ID besitzen.");
-
-        //normalisiere betrag
-        BigDecimal normalisierterBetrag = FinanzenService.normalisiereBuchungsbetrag(buchung.getBetrag(), buchung.getTransaktion().getTransaktionsart());
-        buchung.setBetrag(normalisierterBetrag);
-
-        boolean erfolgreich = buchungRepository.save(buchung);
-        if (erfolgreich) LOGGER.log(Level.INFO, "Buchung erstellt: {0}", buchung.getId());
-        return erfolgreich;
+        try (Connection con = DatabaseConnection.getConnection())
+        {
+            return erstelle(buchung, con);
+        }
     }
 
     public boolean erstelle(Buchung buchung, Connection con) throws SQLException
     {
         validiere(buchung);
         if (buchung.getId() != 0) throw new ValidationException("Eine neue Buchung darf noch keine ID besitzen.");
+        validiereKonto(buchung, true, con);
 
         //normalisiere betrag
         BigDecimal normalisierterBetrag = FinanzenService.normalisiereBuchungsbetrag(buchung.getBetrag(), buchung.getTransaktion().getTransaktionsart());
@@ -63,32 +63,26 @@ public class BuchungService
 
     public boolean aktualisiere(Buchung buchung) throws SQLException
     {
-        validiere(buchung);
-        if (buchung.getId() <= 0) throw new ValidationException("Die Buchung besitzt keine gültige ID.");
-
-        //normalisiere betrag
-        BigDecimal normalisierterBetrag = FinanzenService.normalisiereBuchungsbetrag(buchung.getBetrag(), buchung.getTransaktion().getTransaktionsart());
-        buchung.setBetrag(normalisierterBetrag);
-
-        Buchung vorhanden = buchungRepository.getById(buchung.getId());
-        if (vorhanden == null) throw new EntityNotFoundException("Buchung nicht gefunden.");
-
-        boolean erfolgreich = buchungRepository.save(buchung);
-        if (erfolgreich) LOGGER.log(Level.INFO, "Buchung aktualisiert: {0}", buchung.getId());
-        return erfolgreich;
+        try (Connection con = DatabaseConnection.getConnection())
+        {
+            return aktualisiere(buchung, con);
+        }
     }
 
     public boolean aktualisiere(Buchung buchung, Connection con) throws SQLException
     {
         validiere(buchung);
         if (buchung.getId() <= 0) throw new ValidationException("Die Buchung besitzt keine gültige ID.");
-        
+
         //normalisiere betrag
         BigDecimal normalisierterBetrag = FinanzenService.normalisiereBuchungsbetrag(buchung.getBetrag(), buchung.getTransaktion().getTransaktionsart());
         buchung.setBetrag(normalisierterBetrag);
 
         Buchung vorhanden = buchungRepository.getById(buchung.getId(), con);
         if (vorhanden == null) throw new EntityNotFoundException("Buchung nicht gefunden.");
+
+        boolean kontoGeaendert = vorhanden.getKonto().getId() != buchung.getKonto().getId();
+        if (kontoGeaendert) validiereKonto(buchung, true, con);
 
         boolean erfolgreich = buchungRepository.save(buchung, con);
         if (erfolgreich) LOGGER.log(Level.INFO, "Buchung aktualisiert: {0}", buchung.getId());
@@ -97,12 +91,10 @@ public class BuchungService
 
     public boolean loesche(long buchung_id) throws SQLException
     {
-        Buchung buchung = getById(buchung_id);
-        if (buchung == null) throw new EntityNotFoundException("Buchung nicht gefunden.");
-
-        boolean erfolgreich = buchungRepository.delete(buchung);
-        if (erfolgreich) LOGGER.log(Level.INFO, "Buchung gel\u00f6scht: {0}", buchung_id);
-        return erfolgreich;
+        try (Connection con = DatabaseConnection.getConnection())
+        {
+            return loesche(buchung_id, con);
+        }
     }
 
     public boolean loesche(long buchung_id, Connection con) throws SQLException
@@ -138,6 +130,13 @@ public class BuchungService
         if (buchung.getTransaktion() == null) throw new ValidationException("Die Transaktion der Buchung darf nicht null sein");
         if (buchung.getTransaktion().getId() <= 0) throw new ValidationException("Ungültige Transaktions-ID.");
         if (buchung.getTransaktion().getTransaktionsart() == null) throw new ValidationException("Die Transaktion benötigt eine Transaktionsart.");
+    }
+
+    private void validiereKonto(Buchung buchung, boolean mussAktivSein, Connection con) throws SQLException
+    {
+        Konto konto = kontoRepository.getById(buchung.getKonto().getId(), con);
+        if (konto == null) throw new ValidationException("Das Buchungskonto existiert nicht.");
+        if (mussAktivSein && !konto.istAktiv()) throw new ValidationException("Das Buchungskonto ist deaktiviert.");
     }
 
 }
