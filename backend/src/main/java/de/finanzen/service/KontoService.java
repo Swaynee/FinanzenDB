@@ -13,8 +13,8 @@ import de.finanzen.repository.KontoRepository;
 
 public class KontoService
 {
-    private static final Logger     LOGGER = Logger.getLogger(KontoService.class.getName());
-    private final KontoRepository   kontoRepository;
+    private static final Logger   LOGGER = Logger.getLogger(KontoService.class.getName());
+    private final KontoRepository kontoRepository;
 
     public KontoService(KontoRepository kontoRepository)
     {
@@ -71,8 +71,14 @@ public class KontoService
 
     private void validiere(Konto konto)
     {
-        if (konto == null)                                                          throw new ValidationException("Das Konto darf nicht null sein.");
-        if (konto.getName() == null || konto.getName().trim().isEmpty())            throw new ValidationException("Der Kontoname darf nicht leer sein.");
-        if (konto.getKontoArt() == null || konto.getKontoArt().trim().isEmpty())    throw new ValidationException("Die Kontoart darf nicht leer sein.");
+        if (konto == null) throw new ValidationException("Das Konto darf nicht null sein.");
+        if (konto.getName() == null || konto.getName().trim().isEmpty()) throw new ValidationException("Der Kontoname darf nicht leer sein.");
+        if (konto.getKontoArt() == null || konto.getKontoArt().trim().isEmpty()) throw new ValidationException("Die Kontoart darf nicht leer sein.");
+
+        if (konto.getName().length() > 100) throw new ValidationException("Der Kontoname darf maximal 100 Zeichen besitzen.");
+        if (konto.getKontoArt().length() > 30) throw new ValidationException("Die Kontoart darf maximal 30 Zeichen besitzen.");
+        if (konto.getIban() != null && konto.getIban().length() > 50) throw new ValidationException("Die IBAN darf maximal 50 Zeichen besitzen.");
+        if (konto.getBic() != null && konto.getBic().length() > 50) throw new ValidationException("Der BIC darf maximal 50 Zeichen besitzen.");
+        if (konto.getBank() != null && konto.getBank().length() > 50) throw new ValidationException("Der Bankname darf maximal 50 Zeichen besitzen.");
     }
 }

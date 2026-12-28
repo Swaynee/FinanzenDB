@@ -84,15 +84,19 @@ public class TransaktionWiederkehrendService
         if (tw.getBudgetZiel() != null && tw.getBudget() == null) throw new ValidationException("Ein Zielbudget benötigt ein Quellbudget.");
 
         if (tw.getKonto() != null && tw.getKontoZiel() != null && tw.getKonto().getId() == tw.getKontoZiel().getId()) throw new ValidationException("Quellkonto und Zielkonto dürfen nicht identisch sein.");
-        
-        if (tw.getBudget() != null && tw.getBudget().getId() <= 0)  throw new ValidationException("Ungültige Budget-ID.");
+
+        if (tw.getBudget() != null && tw.getBudget().getId() <= 0) throw new ValidationException("Ungültige Budget-ID.");
         if (tw.getBudgetZiel() != null && tw.getBudgetZiel().getId() <= 0) throw new ValidationException("Ungültige Zielbudget-ID.");
         if (tw.getBudget() != null && tw.getBudgetZiel() != null && tw.getBudget().getId() == tw.getBudgetZiel().getId()) throw new ValidationException("Quellbudget und Zielbudget dürfen nicht identisch sein.");
+
+        if (tw.getBeschreibung().length() > 255) throw new ValidationException("Die Beschreibung darf maximal 255 Zeichen besitzen.");
+        if (tw.getPlanungsmonatVersatz() < -31 || tw.getPlanungsmonatVersatz() > 31) throw new ValidationException("Der Planungsmonatversatz muss zwischen -31 und 31 liegen.");
+        
     }
-    
+
     public LocalDate mapBuchungstag(int zahlungsjahr, int zahlungsmonat, int zahlungstag)
     {
-        LocalDate datum = LocalDate.of(zahlungsjahr, zahlungsmonat, 1);
+        LocalDate datum                  = LocalDate.of(zahlungsjahr, zahlungsmonat, 1);
         int       zahlungstagAbgesichert = Math.min(zahlungstag, datum.lengthOfMonth()); //letzter tag des monats, falls zahlungstag größer ist (z.B. 30 im Februar -> 28/29)
 
         return LocalDate.of(zahlungsjahr, zahlungsmonat, zahlungstagAbgesichert);

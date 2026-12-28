@@ -7,19 +7,24 @@ import java.util.List;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
+import de.finanzen.database.DatabaseConnection;
 import de.finanzen.exception.EntityNotFoundException;
 import de.finanzen.exception.ValidationException;
+import de.finanzen.model.Budget;
 import de.finanzen.model.BudgetBuchung;
 import de.finanzen.repository.BudgetBuchungRepository;
+import de.finanzen.repository.BudgetRepository;
 
 public class BudgetBuchungService
 {
     private static final Logger           LOGGER = Logger.getLogger(BudgetBuchungService.class.getName());
     private final BudgetBuchungRepository budgetBuchungRepository;
+    private final BudgetRepository        budgetRepository;
 
-    public BudgetBuchungService(BudgetBuchungRepository budgetBuchungRepository)
+    public BudgetBuchungService(BudgetBuchungRepository budgetBuchungRepository, BudgetRepository budgetRepository)
     {
         this.budgetBuchungRepository = budgetBuchungRepository;
+        this.budgetRepository        = budgetRepository;
     }
 
     public List<BudgetBuchung> getAlle() throws SQLException
@@ -35,22 +40,17 @@ public class BudgetBuchungService
 
     public boolean erstelle(BudgetBuchung budgetBuchung) throws SQLException
     {
-        validiere(budgetBuchung);
-        if (budgetBuchung.getId() != 0) throw new ValidationException("Eine neue BudgetBuchung darf noch keine ID besitzen.");
-
-        //normalisiere betrag
-        BigDecimal normalisierterBetrag = FinanzenService.normalisiereBuchungsbetrag(budgetBuchung.getBetrag(), budgetBuchung.getTransaktion().getTransaktionsart());
-        budgetBuchung.setBetrag(normalisierterBetrag);
-
-        boolean erfolgreich = budgetBuchungRepository.save(budgetBuchung);
-        if (erfolgreich) LOGGER.log(Level.INFO, "BudgetBuchung erstellt: {0}", budgetBuchung.getId());
-        return erfolgreich;
+        try (Connection con = DatabaseConnection.getConnection())
+        {
+            return erstelle(budgetBuchung, con);
+        }
     }
 
     public boolean erstelle(BudgetBuchung budgetBuchung, Connection con) throws SQLException
     {
         validiere(budgetBuchung);
         if (budgetBuchung.getId() != 0) throw new ValidationException("Eine neue BudgetBuchung darf noch keine ID besitzen.");
+        validiereBudget(budgetBuchung, true, con);
 
         //normalisiere betrag
         BigDecimal normalisierterBetrag = FinanzenService.normalisiereBuchungsbetrag(budgetBuchung.getBetrag(), budgetBuchung.getTransaktion().getTransaktionsart());
@@ -63,19 +63,10 @@ public class BudgetBuchungService
 
     public boolean aktualisiere(BudgetBuchung budgetBuchung) throws SQLException
     {
-        validiere(budgetBuchung);
-        if (budgetBuchung.getId() <= 0) throw new ValidationException("Die BudgetBuchung besitzt keine gültige ID.");
-
-        //normalisiere betrag
-        BigDecimal normalisierterBetrag = FinanzenService.normalisiereBuchungsbetrag(budgetBuchung.getBetrag(), budgetBuchung.getTransaktion().getTransaktionsart());
-        budgetBuchung.setBetrag(normalisierterBetrag);
-
-        BudgetBuchung vorhanden = budgetBuchungRepository.getById(budgetBuchung.getId());
-        if (vorhanden == null) throw new EntityNotFoundException("BudgetBuchung nicht gefunden.");
-
-        boolean erfolgreich = budgetBuchungRepository.save(budgetBuchung);
-        if (erfolgreich) LOGGER.log(Level.INFO, "BudgetBuchung aktualisiert: {0}", budgetBuchung.getId());
-        return erfolgreich;
+        try (Connection con = DatabaseConnection.getConnection())
+        {
+            return aktualisiere(budgetBuchung, con);
+        }
     }
 
     public boolean aktualisiere(BudgetBuchung budgetBuchung, Connection con) throws SQLException
@@ -90,6 +81,9 @@ public class BudgetBuchungService
         BudgetBuchung vorhanden = budgetBuchungRepository.getById(budgetBuchung.getId(), con);
         if (vorhanden == null) throw new EntityNotFoundException("BudgetBuchung nicht gefunden.");
 
+        boolean budgetGeaendert = vorhanden.getBudget().getId() != budgetBuchung.getBudget().getId();
+        if (budgetGeaendert) validiereBudget(budgetBuchung, true, con);
+
         boolean erfolgreich = budgetBuchungRepository.save(budgetBuchung, con);
         if (erfolgreich) LOGGER.log(Level.INFO, "BudgetBuchung aktualisiert: {0}", budgetBuchung.getId());
         return erfolgreich;
@@ -97,12 +91,10 @@ public class BudgetBuchungService
 
     public boolean loesche(long budgetBuchung_id) throws SQLException
     {
-        BudgetBuchung budgetBuchung = getById(budgetBuchung_id);
-        if (budgetBuchung == null) throw new EntityNotFoundException("BudgetBuchung nicht gefunden.");
-
-        boolean erfolgreich = budgetBuchungRepository.delete(budgetBuchung);
-        if (erfolgreich) LOGGER.log(Level.INFO, "BudgetBuchung gel\u00f6scht: {0}", budgetBuchung_id);
-        return erfolgreich;
+        try (Connection con = DatabaseConnection.getConnection())
+        {
+            return loesche(budgetBuchung_id, con);
+        }
     }
 
     public boolean loesche(long budgetBuchung_id, Connection con) throws SQLException
@@ -139,5 +131,12 @@ public class BudgetBuchungService
         if (budgetBuchung.getTransaktion().getId() <= 0) throw new ValidationException("Ungültige Transaktions-ID.");
 
         if (budgetBuchung.getTransaktion().getTransaktionsart() == null) throw new ValidationException("Die Transaktion benötigt eine Transaktionsart.");
+    }
+
+    private void validiereBudget(BudgetBuchung budgetBuchung, boolean mussAktivSein, Connection con) throws SQLException
+    {
+        Budget budget = budgetRepository.getById(budgetBuchung.getBudget().getId(), con);
+        if (budget == null) throw new ValidationException("Das Buchungsbudget existiert nicht.");
+        if (mussAktivSein && !budget.istAktiv()) throw new ValidationException("Das Buchungsbudget ist deaktiviert.");
     }
 }

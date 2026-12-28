@@ -13,8 +13,8 @@ import de.finanzen.repository.TransaktionsartRepository;
 
 public class TransaktionsartService
 {
-    private static final Logger                 LOGGER = Logger.getLogger(TransaktionsartService.class.getName());
-    private final TransaktionsartRepository     transaktionsartRepository;
+    private static final Logger             LOGGER = Logger.getLogger(TransaktionsartService.class.getName());
+    private final TransaktionsartRepository transaktionsartRepository;
 
     public TransaktionsartService(TransaktionsartRepository transaktionsartRepository)
     {
@@ -59,7 +59,9 @@ public class TransaktionsartService
 
     private void validiere(Transaktionsart transaktionsart)
     {
-        if (transaktionsart == null)                                                          throw new ValidationException("Die Transaktionsart darf nicht null sein.");
-        if (transaktionsart.getName() == null || transaktionsart.getName().trim().isEmpty())  throw new ValidationException("Der Transaktionsartname darf nicht leer sein.");
+        if (transaktionsart == null) throw new ValidationException("Die Transaktionsart darf nicht null sein.");
+        if (transaktionsart.getName() == null || transaktionsart.getName().trim().isEmpty()) throw new ValidationException("Der Transaktionsartname darf nicht leer sein.");
+
+        if (transaktionsart.getName().length() > 50) throw new ValidationException("Die Transaktionsart darf maximal 50 Zeichen besitzen.");
     }
 }

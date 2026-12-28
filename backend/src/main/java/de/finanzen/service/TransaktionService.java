@@ -14,8 +14,8 @@ import de.finanzen.repository.TransaktionRepository;
 
 public class TransaktionService
 {
-    private static final Logger             LOGGER = Logger.getLogger(TransaktionService.class.getName());
-    private final TransaktionRepository     transaktionRepository;
+    private static final Logger         LOGGER = Logger.getLogger(TransaktionService.class.getName());
+    private final TransaktionRepository transaktionRepository;
 
     public TransaktionService(TransaktionRepository transaktionRepository)
     {
@@ -110,14 +110,16 @@ public class TransaktionService
 
     private void validiere(Transaktion transaktion) throws SQLException
     {
-        if (transaktion == null)                                                                        throw new ValidationException("Die Transaktion darf nicht null sein.");
-        if (transaktion.getDatum() == null)                                                             throw new ValidationException("Das Transaktionsdatum darf nicht leer sein.");
-        if (transaktion.getPlanungsmonat() == null)                                                     throw new ValidationException("Der Transaktionsplanungsmonat darf nicht leer sein.");
-        if (transaktion.getBeschreibung() == null || transaktion.getBeschreibung().trim().isEmpty())    throw new ValidationException("Der Transaktionsbeschreibung darf nicht leer sein.");
-    
-        if (transaktion.getTransaktionsart() == null)                                                   throw new ValidationException("Die Transaktion benötigt eine Transaktionsart.");
-        if (transaktion.getTransaktionsart().getId() <= 0)                                              throw new ValidationException("Ungültige Transaktionsart-ID.");
-        
+        if (transaktion == null) throw new ValidationException("Die Transaktion darf nicht null sein.");
+        if (transaktion.getDatum() == null) throw new ValidationException("Das Transaktionsdatum darf nicht leer sein.");
+        if (transaktion.getPlanungsmonat() == null) throw new ValidationException("Der Transaktionsplanungsmonat darf nicht leer sein.");
+        if (transaktion.getBeschreibung() == null || transaktion.getBeschreibung().trim().isEmpty()) throw new ValidationException("Der Transaktionsbeschreibung darf nicht leer sein.");
+
+        if (transaktion.getTransaktionsart() == null) throw new ValidationException("Die Transaktion benötigt eine Transaktionsart.");
+        if (transaktion.getTransaktionsart().getId() <= 0) throw new ValidationException("Ungültige Transaktionsart-ID.");
+
+        if (transaktion.getBeschreibung().length() > 255) throw new ValidationException("Die Beschreibung darf maximal 255 Zeichen besitzen.");
+
         // nur der monat ist relevant, daher tag immer auf 1 normalisieren
         transaktion.setPlanungsmonat(transaktion.getPlanungsmonat().withDayOfMonth(1));
     }

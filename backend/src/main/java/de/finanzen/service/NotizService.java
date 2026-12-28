@@ -1,5 +1,6 @@
 package de.finanzen.service;
 
+import java.nio.charset.StandardCharsets;
 import java.sql.SQLException;
 import java.util.List;
 import java.util.logging.Level;
@@ -73,5 +74,8 @@ public class NotizService
     {
         if (notiz == null) throw new ValidationException("Die Notiz darf nicht null sein.");
         if (notiz.getText() == null || notiz.getText().trim().isEmpty()) throw new ValidationException("Der Notiztext darf nicht leer sein.");
+
+        if (notiz.getFaellig() != null && notiz.getFaellig().length() > 50) throw new ValidationException("Die Fälligkeitsangabe darf maximal 50 Zeichen besitzen.");
+        if (notiz.getText().getBytes(StandardCharsets.UTF_8).length > 65535) throw new ValidationException("Der Notiztext ist zu lang.");
     }
 }

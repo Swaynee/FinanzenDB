@@ -13,8 +13,8 @@ import de.finanzen.repository.BudgetRepository;
 
 public class BudgetService
 {
-    private static final Logger     LOGGER = Logger.getLogger(BudgetService.class.getName());
-    private final BudgetRepository  budgetRepository;
+    private static final Logger    LOGGER = Logger.getLogger(BudgetService.class.getName());
+    private final BudgetRepository budgetRepository;
 
     public BudgetService(BudgetRepository budgetRepository)
     {
@@ -39,7 +39,7 @@ public class BudgetService
         if (budget.getId() != 0) throw new ValidationException("Ein neues Budget darf noch keine ID besitzen.");
 
         boolean erfolgreich = budgetRepository.save(budget);
-        if (erfolgreich) LOGGER.log(Level.INFO,"Budget erstellt: {0}",budget.getId());
+        if (erfolgreich) LOGGER.log(Level.INFO, "Budget erstellt: {0}", budget.getId());
         return erfolgreich;
     }
 
@@ -71,7 +71,9 @@ public class BudgetService
 
     private void validiere(Budget budget)
     {
-        if (budget == null)                                                 throw new ValidationException("Das Budget darf nicht null sein.");
-        if (budget.getName() == null || budget.getName().trim().isEmpty())  throw new ValidationException("Der Budgetname darf nicht leer sein.");
+        if (budget == null) throw new ValidationException("Das Budget darf nicht null sein.");
+        if (budget.getName() == null || budget.getName().trim().isEmpty()) throw new ValidationException("Der Budgetname darf nicht leer sein.");
+
+        if (budget.getName().length() > 100) throw new ValidationException("Der Budgetname darf maximal 100 Zeichen besitzen.");
     }
 }

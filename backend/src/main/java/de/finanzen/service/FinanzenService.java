@@ -173,15 +173,12 @@ public class FinanzenService
 
         List<TransaktionWiederkehrend> alleGueltigen = transaktionWiederkehrendService.getAlleGueltige(monatsanfang, monatsende);
 
-        boolean erfolgreich;
         int     angelegt = 0, uebersprungen = 0, fehlgeschlagen = 0;
 
         for (TransaktionWiederkehrend wiederkehrend : alleGueltigen)
         {
             try (DatabaseTransaction tr = new DatabaseTransaction())
             {
-                Connection con = tr.getConnection();
-
                 Transaktion transaktion = mapToTransaktion(wiederkehrend, jahr, monat);
 
                 try
