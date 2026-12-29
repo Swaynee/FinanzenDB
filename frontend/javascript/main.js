@@ -10,5 +10,3 @@ async function ladeKonten()
         console.error("Konten konnten nicht geladen werden: ",error);
     }
 }
-
-ladeKonten();
