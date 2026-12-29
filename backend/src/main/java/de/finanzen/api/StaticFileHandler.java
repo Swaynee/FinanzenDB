@@ -33,7 +33,7 @@ public class StaticFileHandler implements HttpHandler
         }
         
         String pfad = exchange.getRequestURI().getPath();
-        if (pfad.equals("/")) pfad = "/html/index.html";
+        if (pfad.equals("/")) pfad = "/index.html";
 
         Path datei = frontendPfad.resolve(pfad.substring(1)).normalize();
 
