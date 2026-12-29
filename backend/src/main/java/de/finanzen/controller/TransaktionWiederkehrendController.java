@@ -19,7 +19,7 @@ import de.finanzen.service.TransaktionWiederkehrendService;
 public class TransaktionWiederkehrendController implements HttpHandler
 {
     private final TransaktionWiederkehrendService transaktionWiederkehrendService;
-    private static final String                   BASIS_PFAD = "/api/wiederkehrend";
+    private static final String                   BASIS_PFAD = "/api/wiederkehrende";
     private static final Set<String>              FELDER     = Set.of("transaktionsart", "konto", "konto_ziel", "budget", "budget_ziel", "beschreibung", "betrag", "zahlungstag", "planungsmonat_versatz", "gueltig_ab", "gueltig_bis");
 
     public TransaktionWiederkehrendController(TransaktionWiederkehrendService transaktionWiederkehrendService)

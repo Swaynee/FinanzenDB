@@ -78,7 +78,7 @@ public class Main
             server.registriereController("/api/budgets", budgetController);
             server.registriereController("/api/notizen", notizController);
             server.registriereController("/api/transaktionsarten", transaktionsartController);
-            server.registriereController("/api/wiederkehrend", transaktionWiederkehrendController);
+            server.registriereController("/api/wiederkehrende", transaktionWiederkehrendController);
             server.registriereController("/api/transaktionen", transaktionController);
 
             Runtime.getRuntime().addShutdownHook(new Thread(server::stop));
