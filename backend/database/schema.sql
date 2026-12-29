@@ -4,6 +4,7 @@ USE finanzen;
 
 -- KONTO
 -- =========================================================
+DROP TABLE IF EXISTS Konto;
 CREATE TABLE Konto 
 (
     konto_id INT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -18,6 +19,7 @@ CREATE TABLE Konto
 
 -- BUDGET
 -- =========================================================
+DROP TABLE IF EXISTS Budget;
 CREATE TABLE Budget 
 (
     budget_id INT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -28,12 +30,40 @@ CREATE TABLE Budget
 
 -- TRANSAKTIONSART
 -- =========================================================
+DROP TABLE IF EXISTS Transaktionsart;
 CREATE TABLE Transaktionsart 
 (
     transaktionsart_id INT UNSIGNED NOT NULL AUTO_INCREMENT,
     name VARCHAR(50) NOT NULL,
     PRIMARY KEY (transaktionsart_id),
     UNIQUE (name)
+);
+
+-- WIEDERKEHRENDE TRANSAKTION
+-- Vorlage für die automatische Erzeugung von Transaktionen
+-- =========================================================
+DROP TABLE IF EXISTS Transaktion_Wiederkehrend;
+CREATE TABLE Transaktion_Wiederkehrend 
+(
+    transaktion_wiederkehrend_id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    transaktionsart_id INT UNSIGNED NOT NULL,
+    konto_id INT UNSIGNED,
+    konto_ziel_id INT UNSIGNED,
+    budget_id INT UNSIGNED,
+    budget_ziel_id INT UNSIGNED,
+    beschreibung VARCHAR(255) NOT NULL,
+    betrag DECIMAL(12, 2) NOT NULL,
+    zahlungstag TINYINT UNSIGNED NOT NULL,
+    planungsmonat_versatz TINYINT NOT NULL DEFAULT 0,
+    gueltig_ab DATE NOT NULL,
+    gueltig_bis DATE NULL,
+    PRIMARY KEY (transaktion_wiederkehrend_id),
+    CONSTRAINT fk_wiederkehrend_art FOREIGN KEY (transaktionsart_id) REFERENCES Transaktionsart (transaktionsart_id),
+    CONSTRAINT fk_konto FOREIGN KEY (konto_id) REFERENCES Konto (konto_id),
+    CONSTRAINT fk_konto_ziel FOREIGN KEY (konto_ziel_id) REFERENCES Konto (konto_id),
+    CONSTRAINT fk_budget FOREIGN KEY (budget_id) REFERENCES Budget (budget_id),
+    CONSTRAINT fk_budget_ziel FOREIGN KEY (budget_ziel_id) REFERENCES Budget (budget_id),
+    CONSTRAINT chk_zahlungstag CHECK (zahlungstag BETWEEN 1 AND 31)
 );
 
 -- TRANSAKTION
@@ -94,31 +124,4 @@ CREATE TABLE Notiz
     faellig VARCHAR(50),
     geloescht BOOLEAN NOT NULL DEFAULT FALSE,
     PRIMARY KEY (notiz_id)
-);
-
--- WIEDERKEHRENDE TRANSAKTION
--- Vorlage für die automatische Erzeugung von Transaktionen
--- =========================================================
-DROP TABLE IF EXISTS Transaktion_Wiederkehrend;
-CREATE TABLE Transaktion_Wiederkehrend 
-(
-    transaktion_wiederkehrend_id INT UNSIGNED NOT NULL AUTO_INCREMENT,
-    transaktionsart_id INT UNSIGNED NOT NULL,
-    konto_id INT UNSIGNED,
-    konto_ziel_id INT UNSIGNED,
-    budget_id INT UNSIGNED,
-    budget_ziel_id INT UNSIGNED,
-    beschreibung VARCHAR(255) NOT NULL,
-    betrag DECIMAL(12, 2) NOT NULL,
-    zahlungstag TINYINT UNSIGNED NOT NULL,
-    planungsmonat_versatz TINYINT NOT NULL DEFAULT 0,
-    gueltig_ab DATE NOT NULL,
-    gueltig_bis DATE NULL,
-    PRIMARY KEY (transaktion_wiederkehrend_id),
-    CONSTRAINT fk_wiederkehrend_art FOREIGN KEY (transaktionsart_id) REFERENCES Transaktionsart (transaktionsart_id),
-    CONSTRAINT fk_konto FOREIGN KEY (konto_id) REFERENCES Konto (konto_id),
-    CONSTRAINT fk_konto_ziel FOREIGN KEY (konto_ziel_id) REFERENCES Konto (konto_id),
-    CONSTRAINT fk_budget FOREIGN KEY (budget_id) REFERENCES Budget (budget_id),
-    CONSTRAINT fk_budget_ziel FOREIGN KEY (budget_ziel_id) REFERENCES Budget (budget_id),
-    CONSTRAINT chk_zahlungstag CHECK (zahlungstag BETWEEN 1 AND 31)
 );

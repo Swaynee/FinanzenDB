@@ -66,7 +66,7 @@ public class BudgetRepository
         sql =  sql +    "budget_id, ";
         sql =  sql +    "name, ";
         sql =  sql +    "aktiv ";
-        sql =  sql + "FROM budget";
+        sql =  sql + "FROM budget ";
         sql =  sql + "WHERE aktiv = 1";
 
         List<Budget> budgets = new ArrayList<>();

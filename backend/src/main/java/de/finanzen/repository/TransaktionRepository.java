@@ -76,12 +76,12 @@ public class TransaktionRepository
     public List<Transaktion> getAlle(Connection con) throws SQLException
     {
         String sql = "SELECT ";
-        sql = sql + "transaktion_id, ";
-        sql = sql + "transaktionsart_id, ";
-        sql = sql + "transaktion_wiederkehrend_id, ";
-        sql = sql + "datum, ";
-        sql = sql + "planungsmonat, ";
-        sql = sql + "beschreibung ";
+        sql = sql +     "transaktion_id, ";
+        sql = sql +     "transaktionsart_id, ";
+        sql = sql +     "transaktion_wiederkehrend_id, ";
+        sql = sql +     "datum, ";
+        sql = sql +     "planungsmonat, ";
+        sql = sql +     "beschreibung ";
         sql = sql + "FROM transaktion";
 
         List<Transaktion> transaktionen = new ArrayList<>();

@@ -16,21 +16,21 @@ public class ErrorHandlingFilter extends Filter
     private static final Logger LOGGER = Logger.getLogger(ErrorHandlingFilter.class.getName());
 
     @Override
-    public String description() 
+    public String description()
     {
         return "Zentrale Fehlerbehandlung für HTTP-Anfragen.";
     }
 
     @Override
-    public void doFilter(HttpExchange exchange, Chain chain) throws IOException 
+    public void doFilter(HttpExchange exchange, Chain chain) throws IOException
     {
-        try 
+        try
         {
-            chain.doFilter(exchange);    
-        } 
+            chain.doFilter(exchange);
+        }
         catch (HttpException e)
         {
-            LOGGER.log((e.getStatusCode() >= 500) ? Level.SEVERE : Level.FINE, "HTTP-Fehler: {0} - {1}",new Object[]{e.getStatusCode(), e.getMessage()});
+            LOGGER.log((e.getStatusCode() >= 500) ? Level.SEVERE : Level.FINE, "HTTP-Fehler: {0} - {1}", new Object[] { e.getStatusCode(), e.getMessage() });
             sendError(exchange, e.getStatusCode(), e.getMessage());
         }
         catch (IOException e)
@@ -43,9 +43,15 @@ public class ErrorHandlingFilter extends Filter
             LOGGER.log(Level.FINE, e.getMessage());
             sendError(exchange, 404, e.getMessage());
         }
-        catch (ValidationException e) {
+        catch (ValidationException e)
+        {
             LOGGER.log(Level.FINE, e.getMessage());
             sendError(exchange, 400, e.getMessage());
+        }
+        catch (Exception e)
+        {
+            LOGGER.log(Level.SEVERE, "Unerwarteter Fehler bei HTTP-Anfrage.", e);
+            HttpResponse.sendError(exchange, 500, "Interner Serverfehler.");
         }
     }
 
@@ -53,11 +59,11 @@ public class ErrorHandlingFilter extends Filter
     {
         if (exchange.getResponseCode() == -1)
         {
-            try 
+            try
             {
-                HttpResponse.sendError(exchange, statusCode, meldung);    
-            } 
-            catch (IOException e) 
+                HttpResponse.sendError(exchange, statusCode, meldung);
+            }
+            catch (IOException e)
             {
                 LOGGER.log(Level.WARNING, "HTTP-Fehlerantwort konnte nicht gesendet werden.", e);
                 throw e;
@@ -69,8 +75,4 @@ public class ErrorHandlingFilter extends Filter
         }
     }
 
-
-
-    
-    
 }
