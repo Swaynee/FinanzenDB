@@ -65,7 +65,8 @@ public class TransaktionsartRepository
         String sql = "SELECT ";
         sql = sql +     "transaktionsart_id, ";
         sql = sql +     "name ";
-        sql = sql + "FROM transaktionsart";
+        sql = sql + "FROM transaktionsart ";
+        sql = sql + "ORDER BY transaktionsart_id ASC";
 
         List<Transaktionsart> transaktionsarten = new ArrayList<>();
 

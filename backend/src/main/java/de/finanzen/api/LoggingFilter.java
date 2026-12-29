@@ -13,32 +13,30 @@ public class LoggingFilter extends Filter
     private static final Logger LOGGER = Logger.getLogger(LoggingFilter.class.getName());
 
     @Override
-    public String description() 
+    public String description()
     {
         return "Protokolliert HTTP-Anfragen und deren Ausführungsdauer.";
     }
 
     @Override
-    public void doFilter(HttpExchange exchange, Chain chain) throws IOException 
+    public void doFilter(HttpExchange exchange, Chain chain) throws IOException
     {
-        String methode  = exchange.getRequestMethod();
-        String pfad     = exchange.getRequestURI().getPath();
-        long start      = System.nanoTime();
+        String methode = exchange.getRequestMethod();
+        String pfad    = exchange.getRequestURI().getPath();
+        long   start   = System.nanoTime();
 
-        LOGGER.log(Level.FINE, "HTTP-Anfrage: {0} {1}", new Object[]{methode, pfad});
+        LOGGER.log(Level.FINE, "HTTP-Anfrage: {0} {1}", new Object[] { methode, pfad });
 
-        try 
+        try
         {
-            chain.doFilter(exchange);    
-        } 
-        finally 
+            chain.doFilter(exchange);
+        }
+        finally
         {
             long dauer = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - start);
 
-            LOGGER.log(Level.FINE, "HTTP-Anfrage abgeschlossen: {0} {1} | Status: {2} | Dauer: {3} ms", new Object[]{methode, pfad, exchange.getResponseCode(), dauer});
+            LOGGER.log(Level.FINE, "HTTP-Anfrage abgeschlossen: {0} {1} | Status: {2} | Dauer: {3} ms" + System.lineSeparator(), new Object[] { methode, pfad, exchange.getResponseCode(), dauer });
         }
     }
 
-    
-    
 }
