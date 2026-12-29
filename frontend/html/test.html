@@ -10,7 +10,7 @@
 
     <nav>
         <ul>
-            <li><a href="index.html">home</a></li>
+            <li><a href="/html/index.html">home</a></li>
             <li><a href="/html/transaktion.html">transaktion</a></li>
             <li><a href="/html/dashboard.html">dashboard</a></li>
             <li><a href="/html/test.html">api tests</a></li>
@@ -18,85 +18,91 @@
     </nav>
 </head>
 <body>
+<div style="display:flex; flex-direction:row; justify-content: flex-start;">
+    <div>
 
-    <h1>Finanzen API-Test</h1>
+        <h1>Finanzen API-Test</h1>
 
-    <h2>Request</h2>
+        <h2>Request</h2>
 
-    <label for="methode">HTTP-Methode:</label>
-    <select id="methode">
-        <option>GET</option>
-        <option>POST</option>
-        <option>PUT</option>
-        <option>PATCH</option>
-        <option>DELETE</option>
-    </select>
+        <label for="methode">HTTP-Methode:</label>
+        <select id="methode">
+            <option>GET</option>
+            <option>POST</option>
+            <option>PUT</option>
+            <option>PATCH</option>
+            <option>DELETE</option>
+        </select>
 
-    <br><br>
+        <br><br>
 
-    <label for="endpunkt">Endpunkt:</label>
-    <input id="endpunkt" type="text" list="endpunkte"
-           value="/api/konten" size="80">
+        <label for="endpunkt">Endpunkt:</label>
+        <input id="endpunkt" type="text" list="endpunkte"
+            value="/api/konten" size="80">
 
-    <datalist id="endpunkte">
-        <option value="/api/konten">
-        <option value="/api/konten/1">
+        <datalist id="endpunkte">
+            <option value="/api/konten">
+            <option value="/api/konten/1">
 
-        <option value="/api/budgets">
-        <option value="/api/budgets/1">
+            <option value="/api/budgets">
+            <option value="/api/budgets/1">
 
-        <option value="/api/notizen">
-        <option value="/api/notizen/1">
+            <option value="/api/notizen">
+            <option value="/api/notizen/1">
 
-        <option value="/api/transaktionsarten">
-        <option value="/api/transaktionsarten/1">
+            <option value="/api/transaktionsarten">
+            <option value="/api/transaktionsarten/1">
 
-        <option value="/api/transaktionen">
-        <option value="/api/transaktionen/1">
+            <option value="/api/transaktionen">
+            <option value="/api/transaktionen/1">
 
-        <option value="/api/transaktionen/generieren?jahr=2027&monat=1">
+            <option value="/api/transaktionen/generieren?jahr=2027&monat=1">
 
-        <option value="/api/transaktionen-wiederkehrend">
-        <option value="/api/transaktionen-wiederkehrend/1">
-    </datalist>
+            <option value="/api/transaktionen-wiederkehrend">
+            <option value="/api/transaktionen-wiederkehrend/1">
+        </datalist>
 
-    <br><br>
+        <br><br>
 
-    <label for="requestBody">Request-Body (JSON):</label>
+        <label for="requestBody">Request-Body (JSON):</label>
 
-    <br>
+        <br>
 
-    <textarea id="requestBody" rows="20" cols="100"
-              placeholder="JSON-Objekt eingeben"></textarea>
+        <textarea id="requestBody" rows="20" cols="100"
+                placeholder="JSON-Objekt eingeben"></textarea>
 
-    <br><br>
+        <br><br>
 
-    <button onclick="sendeAnfrage()">Anfrage senden</button>
-    <button onclick="formatiereJson()">JSON formatieren</button>
-    <button onclick="leereAusgabe()">Ausgabe leeren</button>
+        <button onclick="sendeAnfrage()">Anfrage senden</button>
+        <button onclick="formatiereJson()">JSON formatieren</button>
+        <button onclick="leereAusgabe()">Ausgabe leeren</button>
 
-    <hr>
+    </div>
 
-    <h2>Response</h2>
+    <div style="width: 200px"></div>
 
-    <p>
-        <strong>HTTP-Status:</strong>
-        <span id="status">-</span>
-    </p>
+    <div>
+        <h2>Response</h2>
 
-    <p>
-        <strong>Ergebnis:</strong>
-        <span id="ergebnis">-</span>
-    </p>
+        <p>
+            <strong>HTTP-Status:</strong>
+            <span id="status">-</span>
+        </p>
 
-    <p>
-        <strong>Antwortzeit:</strong>
-        <span id="dauer">-</span>
-    </p>
+        <p>
+            <strong>Ergebnis:</strong>
+            <span id="ergebnis">-</span>
+        </p>
 
-    <h3>Response-Body</h3>
+        <p>
+            <strong>Antwortzeit:</strong>
+            <span id="dauer">-</span>
+        </p>
 
-    <pre id="responseBody"></pre>
+        <h3>Response-Body</h3>
 
+        <pre id="responseBody"></pre>
+    </div>
+</div>
 </body>
 </html>

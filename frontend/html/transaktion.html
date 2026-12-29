@@ -6,10 +6,11 @@
 
     <script src="../javascript/api.js" defer></script>
     <script src="../javascript/main.js" defer></script>
+    <script src="../javascript/transaktion.js" defer></script>
 
     <nav>
         <ul>
-            <li><a href="index.html">home</a></li>
+            <li><a href="/html/index.html">home</a></li>
             <li><a href="/html/transaktion.html">transaktion</a></li>
             <li><a href="/html/dashboard.html">dashboard</a></li>
             <li><a href="/html/test.html">api tests</a></li>
@@ -17,6 +18,107 @@
     </nav>
 </head>
 <body>
-    <h1>transaktion</h1>
+
+<h1>Neue Transaktion</h1>
+<form id="transaktion" method="" action="">
+    <div>
+
+        <div><label for="transaktionsart">Transaktionsart:</label><select id="transaktionsart" name="transaktionsart" required></select></div>
+        <div><label for="datum">Datum:</label><input id="datum" name="datum" type="date" required></div>
+        <div><label for="planungsmonat">Planungsmonat:</label><input id="planungsmonat" name="planungsmonat" type="month" required></div>
+        <div><label for="beschreibung">Beschreibung:</label><input id="beschreibung" name="beschreibung" type="text" maxlength="255" required></div>
+        <div><label for="gesamtbetrag">Gesamtbetrag:</label><input id="gesamtbetrag" name="gesamtbetrag" type="text" inputmode="decimal" pattern="[0-9.,]+" required></div>
+
+        <div id="normaleBuchungContainer"> <!-- Einnahme/Ausgabe? -->
+            <h2>Kontobuchungen</h2>
+
+            <div>
+                <select id="konto_1" name="konto_1" required>
+                    <!-- optionen aus datenbank holen-->
+                    <option value="1">Girokonto</option>
+                </select>
+                <input id="buchungbetrag_1" name="buchungbetrag_1" type="text" inputmode="decimal" pattern="[0-9.,]+" required>
+                <input id="loescheBuchungButton_1" name="loescheBuchungButton_1" type="button" value="x">
+            </div>
+
+            <!-- hier dynamische mehrere solcher zeilen einfügen -->
+
+            <div><input type="button" value="+ Kontobuchung hinzufügen"></div>
+
+            <div><p>Gebucht: 100€</p></div>
+            <div><p>noch offen: 0€</p></div>
+
+            <h2>Budgetbuchungen</h2>
+
+            <div>
+                <select id="budget" name="budget">
+                    <!-- optionen aus datenbank holen-->
+                    <option value="1">Einkäufe</option>
+                </select>
+                <input id="budgetbuchungbetrag_1" name="budgetbuchungbetrag_1" type="text" inputmode="decimal" pattern="[0-9.,]+" required>
+                <input id="loescheBudgetBuchungButton_1" name="loescheBudgetBuchungButton_1" type="button" value="x">
+            </div>
+
+            <!-- hier dynamische mehrere solcher zeilen einfügen -->
+            
+            <div><input type="button" value="+ Budgetbuchung hinzufügen"></div>
+
+            <div><p>Gebucht: 80€</p></div>
+            <div><p>noch offen: 20€</p></div>
+        </div>
+    
+
+        <div id="umbuchungContainer"> <!-- Konten Umbuchung? -->
+            <h2>Kontenumbuchung</h2>
+
+            <div>
+                <label for="quellKonto">Quell-Konto:</label>
+                <select id="quellKonto" name="quellKonto" required>
+                    <!-- optionen aus datenbank holen-->
+                    <option value="1">Girokonto</option>
+                </select>
+            </div>
+            
+            <div>
+                <label for="zielKonto">Ziel-Konto:</label>
+                <select id="zielKonto" name="zielKonto" required>
+                    <!-- optionen aus datenbank holen-->
+                    <option value="1">Girokonto</option>
+                </select>
+            </div>
+
+            <div><label for="betrag">Betrag:</label><input id="betrag" name="betrag" type="text" inputmode="decimal" pattern="[0-9.,]+" required></div>
+
+            <div><p>"quellKonto": -x €</p></div>
+            <div><p>"zielKonto": +x €</p></div>
+        </div>
+    
+
+        <div> <!-- Budget Umbuchung? -->
+            <h2>Budgetumbuchung</h2>
+            <select id="quellBudget" name="quellBudget" required>
+                <!-- optionen aus datenbank holen-->
+                <option value="1">Einkäufe</option>
+            </select>
+
+            <select id="zielBudget" name="zielBudget" required>
+                <!-- optionen aus datenbank holen-->
+                <option value="1">Einkäufe</option>
+            </select>
+
+            <input id="betrag" name="betrag" type="text" inputmode="decimal" pattern="[0-9.,]+" required>
+
+            <p>"quellBudget": -x €</p>
+            <p>"zielBudget": +x €</p>
+        </div>
+
+        <div>
+            <input type="reset" value="zuruecksetzen">
+            <input type="button" value="speichern">
+        </div>
+    </div>
+</form>
+
+
 </body>
 </html>
