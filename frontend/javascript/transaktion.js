@@ -9,9 +9,9 @@ async function initTransaktionsartenSelect()
 {
     if (debug) console.log("Aktion: initTransaktionsartenSelect.");
 
-    const transaktionsarten = getTransaktionsarten();
     const taSelect          = document.getElementById("transaktionsart");
-
+    const transaktionsarten = await getTransaktionsarten();
+    
     for(let ta of transaktionsarten) 
     {
         let option      = document.createElement("option");
@@ -21,7 +21,9 @@ async function initTransaktionsartenSelect()
         taSelect.add(option);
     }
 
-    taSelect.addEventListener("change", updateSubForm(this.value));
+    taSelect.addEventListener("change", function () {
+        updateSubForm(this.value);
+    });
 }
 
 async function getTransaktionsarten() 
@@ -31,7 +33,7 @@ async function getTransaktionsarten()
     try 
     {
         const transaktionsarten = await apiRequest("/api/transaktionsarten");
-        if (debug) console.log("fetched Transaktionsarten: "+transaktionsarten);
+        if (debug) console.log("fetched Transaktionsarten: ",transaktionsarten);
         return transaktionsarten;
     }
     catch (error) 
@@ -42,21 +44,31 @@ async function getTransaktionsarten()
 
 function updateSubForm(transaktionsart_id) 
 {
-    if (debug) console.log("Aktion: updateSubForm.");
+    if (debug) console.log("Aktion: updateSubForm: transaktionsart_id: ", transaktionsart_id);
 
     const normaleBuchungContainer   = document.getElementById("normaleBuchungContainer");
     const umbuchungContainer        = document.getElementById("umbuchungContainer");
+    const budgetUmbuchungContainer  = document.getElementById("budgetUmbuchungContainer");
 
-    if ((transaktionsart_id === 1) || (transaktionsart_id === 3)) 
+    if ((transaktionsart_id == 1) || (transaktionsart_id == 3)) 
     {
-        normaleBuchungContainer.display = "flex";
-        umbuchungContainer.display      = "none";
+        normaleBuchungContainer.style.display     = "flex";
+        umbuchungContainer.style.display          = "none";
+        budgetUmbuchungContainer.style.display    = "none";
     }
 
-    if (transaktionsart_id === 1) 
+    if (transaktionsart_id == 2) 
     {
-        normaleBuchungContainer.display = "none";
-        umbuchungContainer.display      = "flex";
+        normaleBuchungContainer.style.display     = "none";
+        umbuchungContainer.style.display          = "flex";
+        budgetUmbuchungContainer.style.display    = "none";
+    }
+
+    if (transaktionsart_id == 4)
+    {
+        normaleBuchungContainer.style.display     = "none";
+        budgetUmbuchungContainer.style.display    = "none";
+        umbuchungContainer.style.display          = "flex";
     }
 }
 

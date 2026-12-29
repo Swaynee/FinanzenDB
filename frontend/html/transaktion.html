@@ -29,7 +29,7 @@
         <div><label for="beschreibung">Beschreibung:</label><input id="beschreibung" name="beschreibung" type="text" maxlength="255" required></div>
         <div><label for="gesamtbetrag">Gesamtbetrag:</label><input id="gesamtbetrag" name="gesamtbetrag" type="text" inputmode="decimal" pattern="[0-9.,]+" required></div>
 
-        <div id="normaleBuchungContainer"> <!-- Einnahme/Ausgabe? -->
+        <div id="normaleBuchungContainer" style="display:flex; flex-direction:column;"> <!-- Einnahme/Ausgabe? -->
             <h2>Kontobuchungen</h2>
 
             <div>
@@ -68,7 +68,7 @@
         </div>
     
 
-        <div id="umbuchungContainer"> <!-- Konten Umbuchung? -->
+        <div id="umbuchungContainer" style="display:none; flex-direction:column;"> <!-- Konten Umbuchung? -->
             <h2>Kontenumbuchung</h2>
 
             <div>
@@ -94,7 +94,7 @@
         </div>
     
 
-        <div> <!-- Budget Umbuchung? -->
+        <div id="budgetUmbuchungContainer" style="display:none; flex-direction:column;"> <!-- Budget Umbuchung? -->
             <h2>Budgetumbuchung</h2>
             <select id="quellBudget" name="quellBudget" required>
                 <!-- optionen aus datenbank holen-->
