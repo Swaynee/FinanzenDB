@@ -280,6 +280,8 @@ async function speichereTransaktion()
     if (debug) console.log("Aktion: speichereTransaktion");
 
     let form = document.getElementById("transaktionForm");
+    if (!form.reportValidity()) return;
+    
     let data = 
     {
         transaktion: leseTransaktion(form),
