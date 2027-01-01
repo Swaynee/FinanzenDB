@@ -22,3 +22,30 @@ var debug = false;
     -eingaben sollen direkt beim verlassen des felds auf währung formatiert werden eg 123 -> 123,00
 */
 
+/*
+    Deutsche Locale Schreibweise zu Datenbankformat, wirft Fehler bei ungültigen Eingaben.
+*/
+function normalizeNumber(input) 
+{
+    if (typeof input === "number") 
+    {
+        if (!Number.isFinite(input)) alert(`Invalid number: ${input}`);
+        return input;
+    }
+    if (typeof input !== "string" || input.trim() === "") return 0;
+
+  // Match optional +/- sign, digits with optional dot thousands separators,
+  // and an optional comma decimal part (also allows plain digits without dots).
+  const germanNumberPattern = /^[+-]?(\d{1,3}(\.\d{3})*|\d+)(,\d+)?$/;
+  const trimmed = input.trim();
+
+    if (!germanNumberPattern.test(trimmed)) alert(`Invalid German number format: "${input}"`);
+
+  // Strip thousands dots and replace the decimal comma with a dot
+  const normalized = trimmed.replace(/\./g, "").replace(",", ".");
+  const result = Number(normalized);
+
+  if (!Number.isFinite(result)) alert(`Could not parse number from: "${input}"`);
+
+  return result;
+}

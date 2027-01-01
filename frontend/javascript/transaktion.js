@@ -50,7 +50,7 @@ function initTransaktionsartenSelect()
 {
     if (debug) console.log("Aktion: initTransaktionsartenSelect.");
 
-    const taSelect = document.getElementById("transaktionsart");
+    const taSelect = document.getElementById("transaktionsart_id");
 
     for(let ta of transaktionsarten) 
     {
@@ -148,10 +148,10 @@ function initButtonEventListeners()
 {
     if (debug) console.log("Aktin: initButtonEventListeners");
 
-    let i = 1, j = 1;
-    document.getElementById("neueBuchung").addEventListener("click", function () { renderBuchungszeile(i++); });
-    document.getElementById("neueBudgetBuchung").addEventListener("click", function () { renderBudgetBuchungszeile(j++); });
+    document.getElementById("neueBuchung").addEventListener("click", function () { renderBuchungszeile(); });
+    document.getElementById("neueBudgetBuchung").addEventListener("click", function () { renderBudgetBuchungszeile(); });
     document.getElementById("speichernButton").addEventListener("click", function() { speichereTransaktion(); });
+    document.getElementById("resetButton").addEventListener("click", function() { resetAlleZeilen(); });
 }
 
 function updateBetragsanzeigen() 
@@ -177,14 +177,14 @@ function updateBetragsanzeigen()
     budgetNochOffen.textContent = gesamtbetragInput.value - budgetBuchungenSumme;
 }
 
-function renderBuchungszeile(i) 
+function renderBuchungszeile() 
 {
-    if (debug) console.log("Aktion: renderBuchungsZeile: i: ", i);
+    if (debug) console.log("Aktion: renderBuchungsZeile.");
 
     const buchungenContainer = document.getElementById("buchungenContainer");
 
     let zeileDiv        = document.createElement("div");
-    zeileDiv.id         = "buchungszeile_"+i;
+    zeileDiv.classList.add("buchungszeile");
 
     let kontoSelect     = document.createElement("select");
     kontoSelect.name      = "konto_id"
@@ -211,7 +211,8 @@ function renderBuchungszeile(i)
     loescheButton.type          = "button";
     loescheButton.textContent   = "x";
     loescheButton.addEventListener("click", function () {
-        loescheBuchungszeile(zeileDiv);
+        zeileDiv.remove();
+        updateBetragsanzeigen();
     })
 
     zeileDiv.appendChild(kontoSelect);
@@ -221,23 +222,14 @@ function renderBuchungszeile(i)
     buchungenContainer.appendChild(zeileDiv);
 }
 
-function loescheBuchungszeile(buchungszeile) 
+function renderBudgetBuchungszeile() 
 {
-    if (debug) console.log("Aktion: loescheBuchungszeile: buchungszeile: ", buchungszeile);
-
-    const buchungenContainer = document.getElementById("buchungenContainer");
-    buchungenContainer.removeChild(buchungszeile);
-    updateBetragsanzeigen();
-}
-
-function renderBudgetBuchungszeile(j) 
-{
-    if (debug) console.log("Aktion: renderBudgetBuchungszeile: j: ", j);
+    if (debug) console.log("Aktion: renderBudgetBuchungszeile.");
 
     const budgetBuchungenContainer = document.getElementById("budgetBuchungenContainer");
 
     let zeileDiv        = document.createElement("div");
-    zeileDiv.id         = "budgetBuchungszeile_"+j;
+    zeileDiv.classList.add("budgetBuchungszeile");
 
     let budgetSelect     = document.createElement("select");
     budgetSelect.name      = "budget_id"
@@ -263,7 +255,8 @@ function renderBudgetBuchungszeile(j)
     loescheButton.type          = "button";
     loescheButton.textContent   = "x";
     loescheButton.addEventListener("click", function () {
-        loescheBudgetBuchungszeile(zeileDiv);
+        zeileDiv.remove();
+        updateBetragsanzeigen();
     })
 
     zeileDiv.appendChild(budgetSelect);
@@ -273,13 +266,12 @@ function renderBudgetBuchungszeile(j)
     budgetBuchungenContainer.appendChild(zeileDiv);
 }
 
-function loescheBudgetBuchungszeile(budgetBuchungszeile) 
+function resetAlleZeilen() 
 {
-    if (debug) console.log("Aktion: loescheBuchungszeile: budgetBuchungszeile: ", budgetBuchungszeile);
+    if (debug) console.log("Aktion: resetAlleZeilen.");
 
-    const budgetBuchungenContainer = document.getElementById("budgetBuchungenContainer");
-    budgetBuchungenContainer.removeChild(budgetBuchungszeile);
-    updateBetragsanzeigen();
+    document.getElementById("buchungenContainer").innerHTML = "";
+    document.getElementById("budgetBuchungenContainer").innerHTML = "";
 }
 
 
@@ -332,7 +324,7 @@ function leseBuchungen()
     if (debug) console.log("Aktion: leseBuchungen");
 
     const buchungen = [];
-    const zeilen = document.querySelectorAll("div[id^='buchungszeile_']");
+    const zeilen = document.querySelectorAll(".buchungszeile");
 
     for (let zeile of zeilen) 
     {
@@ -342,7 +334,7 @@ function leseBuchungen()
         let buchung = 
         {
             konto: { konto_id: Number(kontoId)},
-            betrag: betrag
+            betrag: normalizeNumber(betrag)
         };
         buchungen.push(buchung);
     }
@@ -354,7 +346,7 @@ function leseBudgetBuchungen()
     if (debug) console.log("Aktion: leseBudgetBuchungen");
 
     const budgetBuchungen = [];
-    const zeilen = document.querySelectorAll("div[id^='budgetBuchungszeile_']");
+    const zeilen = document.querySelectorAll(".budgetBuchungszeile");
 
     for (let zeile of zeilen) 
     {
@@ -364,7 +356,7 @@ function leseBudgetBuchungen()
         let budgetBuchung = 
         {
             budget: { budget_id: Number(budgetId)},
-            betrag: betrag
+            betrag: normalizeNumber(betrag)
         };
         budgetBuchungen.push(budgetBuchung);
     }

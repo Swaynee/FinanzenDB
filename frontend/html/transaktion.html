@@ -23,7 +23,7 @@
 <form id="transaktionForm" method="" action="">
     <div>
 
-        <div><label for="transaktionsart">Transaktionsart:</label><select id="transaktionsart" name="transaktionsart" required></select></div>
+        <div><label for="transaktionsart">Transaktionsart:</label><select id="transaktionsart_id" name="transaktionsart_id" required></select></div>
         <div><label for="datum">Datum:</label><input id="datum" name="datum" type="date" required></div>
         <div><label for="planungsmonat">Planungsmonat:</label><input id="planungsmonat" name="planungsmonat" type="month" required></div>
         <div><label for="beschreibung">Beschreibung:</label><input id="beschreibung" name="beschreibung" type="text" maxlength="255" required></div>
@@ -94,7 +94,7 @@
         </div>
 
         <div>
-            <button type="reset">zuruecksetzen</button>
+            <button id="resetButton" type="reset">zuruecksetzen</button>
             <button id="speichernButton" type="button">speichern</button>
         </div>
     </div>
