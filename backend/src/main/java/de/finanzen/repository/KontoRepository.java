@@ -76,7 +76,8 @@ public class KontoRepository
         sql =  sql +    "bic, ";
         sql =  sql +    "bank ";
         sql =  sql + "FROM konto ";
-        sql =  sql + "WHERE aktiv = 1";
+        sql =  sql + "WHERE aktiv = 1 ";
+        sql =  sql + "ORDER BY konto_id ASC";
 
         List<Konto> konten = new ArrayList<>();
 

@@ -20,7 +20,7 @@
 <body>
 
 <h1>Neue Transaktion</h1>
-<form id="transaktion" method="" action="">
+<form id="transaktionForm" method="" action="">
     <div>
 
         <div><label for="transaktionsart">Transaktionsart:</label><select id="transaktionsart" name="transaktionsart" required></select></div>
@@ -30,38 +30,19 @@
         <div><label for="gesamtbetrag">Gesamtbetrag:</label><input id="gesamtbetrag" name="gesamtbetrag" type="text" inputmode="decimal" pattern="[0-9.,]+" required></div>
 
         <div id="normaleBuchungContainer" style="display:flex; flex-direction:column;"> <!-- Einnahme/Ausgabe? -->
+
             <h2>Kontobuchungen</h2>
-
-            <div>
-                <select id="konto_1" name="konto_1" required>
-                    <!-- optionen aus datenbank holen-->
-                    <option value="1">Girokonto</option>
-                </select>
-                <input id="buchungbetrag_1" name="buchungbetrag_1" type="text" inputmode="decimal" pattern="[0-9.,]+" required>
-                <input id="loescheBuchungButton_1" name="loescheBuchungButton_1" type="button" value="x">
-            </div>
-
-            <!-- hier dynamische mehrere solcher zeilen einfügen -->
-
-            <div><input type="button" value="+ Kontobuchung hinzufügen"></div>
+            <div id="buchungenContainer"></div>
+            
+            <div><button id="neueBuchung" type="button">+ Kontobuchung hinzufügen</button></div>
 
             <div><p>Gebucht: 100€</p></div>
             <div><p>noch offen: 0€</p></div>
 
             <h2>Budgetbuchungen</h2>
-
-            <div>
-                <select id="budget" name="budget">
-                    <!-- optionen aus datenbank holen-->
-                    <option value="1">Einkäufe</option>
-                </select>
-                <input id="budgetbuchungbetrag_1" name="budgetbuchungbetrag_1" type="text" inputmode="decimal" pattern="[0-9.,]+" required>
-                <input id="loescheBudgetBuchungButton_1" name="loescheBudgetBuchungButton_1" type="button" value="x">
-            </div>
-
-            <!-- hier dynamische mehrere solcher zeilen einfügen -->
-            
-            <div><input type="button" value="+ Budgetbuchung hinzufügen"></div>
+            <div id="budgetBuchungenContainer"></div>
+           
+            <div><button id="neueBudgetBuchung" type="button">+ Budgetbuchung hinzufügen</button></div>
 
             <div><p>Gebucht: 80€</p></div>
             <div><p>noch offen: 20€</p></div>
