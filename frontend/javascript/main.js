@@ -14,10 +14,11 @@ var debug = false;
         "Juli 2026" value="2027-07-01", wenn möglich
 */
 
-/* funktion für betragsfeld eingabe validierung
+/* funktion für betragsfeld eingabe validierung/anzeige
     -negativ bei ausgabe (oder positiv zu lassen und ein minus davor um zu signalisieren),
     -akzeptieren von komma als seperator, 
     -umwandlung zu gültiger zahl vorm abschicken,
     -min/max entsprechend bei einnahme/ausgabe
+    -eingaben sollen direkt beim verlassen des felds auf währung formatiert werden eg 123 -> 123,00
 */
 

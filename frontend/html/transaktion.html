@@ -27,7 +27,7 @@
         <div><label for="datum">Datum:</label><input id="datum" name="datum" type="date" required></div>
         <div><label for="planungsmonat">Planungsmonat:</label><input id="planungsmonat" name="planungsmonat" type="month" required></div>
         <div><label for="beschreibung">Beschreibung:</label><input id="beschreibung" name="beschreibung" type="text" maxlength="255" required></div>
-        <div><label for="gesamtbetrag">Gesamtbetrag:</label><input id="gesamtbetrag" name="gesamtbetrag" type="text" inputmode="decimal" pattern="[0-9.,]+" required></div>
+        <div><label for="gesamtbetrag">Gesamtbetrag:</label><input id="gesamtbetrag" name="gesamtbetrag" type="text" inputmode="decimal" pattern="[0-9.,]+" required value="0"></div>
 
         <div id="normaleBuchungContainer" style="display:flex; flex-direction:column;"> <!-- Einnahme/Ausgabe? -->
 
@@ -36,16 +36,16 @@
             
             <div><button id="neueBuchung" type="button">+ Kontobuchung hinzufügen</button></div>
 
-            <div><p>Gebucht: 100€</p></div>
-            <div><p>noch offen: 0€</p></div>
+            <div><span>Verbucht: </span><span id="kontoVerbucht">0</span><span> €</span></div>
+            <div><span>noch offen: </span><span id="kontoNochOffen">0</span><span> €</span></div>
 
             <h2>Budgetbuchungen</h2>
             <div id="budgetBuchungenContainer"></div>
            
             <div><button id="neueBudgetBuchung" type="button">+ Budgetbuchung hinzufügen</button></div>
 
-            <div><p>Gebucht: 80€</p></div>
-            <div><p>noch offen: 20€</p></div>
+            <div><span>Verbucht: </span><span id="budgetVerbucht">0</span><span> €</span></div>
+            <div><span>noch offen: </span><span id="budgetNochOffen">0</span><span> €</span></div>
         </div>
     
 
@@ -94,8 +94,8 @@
         </div>
 
         <div>
-            <input type="reset" value="zuruecksetzen">
-            <input type="button" value="speichern">
+            <button type="reset">zuruecksetzen</button>
+            <button id="speichernButton" type="button">speichern</button>
         </div>
     </div>
 </form>

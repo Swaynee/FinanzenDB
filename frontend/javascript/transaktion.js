@@ -7,13 +7,10 @@ let budgets             = [];
 function pageInit() 
 {
     initSelectOptionen();
+    initButtonEventListeners();
     
-    let i = 1, j = 1;
-    document.getElementById("neueBuchung").addEventListener("click", function () {
-        renderBuchungszeile(i++);
-    });
-    document.getElementById("neueBudgetBuchung").addEventListener("click", function () {
-        renderBudgetBuchungszeile(j++);
+    document.getElementById("gesamtbetrag").addEventListener("change", function() {
+        updateBetragsanzeigen();
     });
 }
 
@@ -23,6 +20,7 @@ function initSelectOptionen()
     initKonten();
     initBudgets();
 }
+
 
 async function initTransaktionsarten() 
 {
@@ -47,53 +45,6 @@ async function getTransaktionsarten()
 
     return data;
 }
-
-async function initKonten() 
-{
-    try 
-    {
-        konten = await getKonten();
-    }
-    catch (error) 
-    {
-        console.error("Konten konnten nicht geladen werden: ", error);
-    }
-}
-
-async function getKonten() 
-{
-    if (debug) console.log("Aktion: getKonten.");
-
-    const data = await apiRequest("/api/konten");
-
-    if (debug) console.log("fetched Konten: ",data);
-
-    return data;
-}
-
-async function initBudgets() 
-{
-    try 
-    {
-        budgets = await getBudgets();
-    }
-    catch (error) 
-    {
-        console.error("Budgets konnten nicht geladen werden: ", error);
-    }
-}
-
-async function getBudgets() 
-{
-    if (debug) console.log("Aktion: getBudgets.");
-
-    const data = await apiRequest("/api/budgets");
-
-    if (debug) console.log("fetched Budgets: ",data);
-
-    return data;
-}
-
 
 function initTransaktionsartenSelect() 
 {
@@ -146,6 +97,86 @@ function updateSubForm(transaktionsart_id)
 }
 
 
+async function initKonten() 
+{
+    try 
+    {
+        konten = await getKonten();
+    }
+    catch (error) 
+    {
+        console.error("Konten konnten nicht geladen werden: ", error);
+    }
+}
+
+async function getKonten() 
+{
+    if (debug) console.log("Aktion: getKonten.");
+
+    const data = await apiRequest("/api/konten");
+
+    if (debug) console.log("fetched Konten: ",data);
+
+    return data;
+}
+
+async function initBudgets() 
+{
+    try 
+    {
+        budgets = await getBudgets();
+    }
+    catch (error) 
+    {
+        console.error("Budgets konnten nicht geladen werden: ", error);
+    }
+}
+
+async function getBudgets() 
+{
+    if (debug) console.log("Aktion: getBudgets.");
+
+    const data = await apiRequest("/api/budgets");
+
+    if (debug) console.log("fetched Budgets: ",data);
+
+    return data;
+}
+
+
+function initButtonEventListeners() 
+{
+    if (debug) console.log("Aktin: initButtonEventListeners");
+
+    let i = 1, j = 1;
+    document.getElementById("neueBuchung").addEventListener("click", function () { renderBuchungszeile(i++); });
+    document.getElementById("neueBudgetBuchung").addEventListener("click", function () { renderBudgetBuchungszeile(j++); });
+    document.getElementById("speichernButton").addEventListener("click", function() { speichereTransaktion(); });
+}
+
+function updateBetragsanzeigen() 
+{
+    if (debug) console.log("Aktion: updateBetragsanzeigen");
+
+    const gesamtbetragInput = document.getElementById("gesamtbetrag");
+
+    const kontoVerbucht     = document.getElementById("kontoVerbucht");
+    const kontoNochOffen    = document.getElementById("kontoNochOffen");
+
+    const budgetVerbucht    = document.getElementById("budgetVerbucht");
+    const budgetNochOffen   = document.getElementById("budgetNochOffen");
+    
+    let buchungenSumme = 0;
+    for (let buchung of leseBuchungen()) buchungenSumme=+buchung.betrag;
+    kontoVerbucht.textContent   = buchungenSumme;
+    kontoNochOffen.textContent  = gesamtbetragInput.value - buchungenSumme;
+
+    let budgetBuchungenSumme = 0;
+    for (let budgetBuchung of leseBudgetBuchungen()) budgetBuchungenSumme=+budgetBuchung.betrag;
+    budgetVerbucht.textContent  = budgetBuchungenSumme;
+    budgetNochOffen.textContent = gesamtbetragInput.value - budgetBuchungenSumme;
+}
+
 function renderBuchungszeile(i) 
 {
     if (debug) console.log("Aktion: renderBuchungsZeile: i: ", i);
@@ -171,6 +202,10 @@ function renderBuchungszeile(i)
     betragInput.type    = "text";
     betragInput.pattern = "[0-9.,]+";
     betragInput.required= true;
+    betragInput.value   = 0;
+    betragInput.addEventListener("change", function() { 
+        updateBetragsanzeigen();
+    });
 
     let loescheButton           = document.createElement("button");
     loescheButton.type          = "button";
@@ -192,6 +227,7 @@ function loescheBuchungszeile(buchungszeile)
 
     const buchungenContainer = document.getElementById("buchungenContainer");
     buchungenContainer.removeChild(buchungszeile);
+    updateBetragsanzeigen();
 }
 
 function renderBudgetBuchungszeile(j) 
@@ -218,6 +254,10 @@ function renderBudgetBuchungszeile(j)
     betragInput.type    = "text";
     betragInput.pattern = "[0-9.,]+";
     betragInput.required= true;
+    betragInput.value   = 0;
+    betragInput.addEventListener("change", function() { 
+        updateBetragsanzeigen(); 
+    });
 
     let loescheButton           = document.createElement("button");
     loescheButton.type          = "button";
@@ -239,6 +279,7 @@ function loescheBudgetBuchungszeile(budgetBuchungszeile)
 
     const budgetBuchungenContainer = document.getElementById("budgetBuchungenContainer");
     budgetBuchungenContainer.removeChild(budgetBuchungszeile);
+    updateBetragsanzeigen();
 }
 
 
@@ -254,7 +295,7 @@ async function speichereTransaktion()
         budgetBuchungen: leseBudgetBuchungen()
     };
 
-    //apiRequest("/api/transaktionen", "POST", data);
+    let transaktion = await apiRequest("/api/transaktionen", "POST", data);
 
 }
 
