@@ -48,27 +48,13 @@
             <div><span>noch offen: </span><span id="budgetNochOffen">0</span><span> €</span></div>
         </div>
     
-
         <div id="umbuchungContainer" style="display:none; flex-direction:column;"> <!-- Konten Umbuchung? -->
             <h2>Kontenumbuchung</h2>
 
-            <div>
-                <label for="quellKonto">Quell-Konto:</label>
-                <select id="quellKonto" name="quellKonto" required>
-                    <!-- optionen aus datenbank holen-->
-                    <option value="1">Girokonto</option>
-                </select>
-            </div>
-            
-            <div>
-                <label for="zielKonto">Ziel-Konto:</label>
-                <select id="zielKonto" name="zielKonto" required>
-                    <!-- optionen aus datenbank holen-->
-                    <option value="1">Girokonto</option>
-                </select>
-            </div>
+            <div><label for="quellKonto">Quell-Konto:</label><select id="quellKonto" name="konto_id" ></select></div>
+            <div><label for="zielKonto">Ziel-Konto:</label><select id="zielKonto" name="konto_id" ></select></div>
 
-            <div><label for="betrag">Betrag:</label><input id="betrag" name="betrag" type="text" inputmode="decimal" pattern="[0-9.,]+" required></div>
+            <div><label for="betrag">Betrag:</label><input name="betrag" type="text" inputmode="decimal" pattern="[0-9.,]+" ></div>
 
             <div><p>"quellKonto": -x €</p></div>
             <div><p>"zielKonto": +x €</p></div>
@@ -77,17 +63,10 @@
 
         <div id="budgetUmbuchungContainer" style="display:none; flex-direction:column;"> <!-- Budget Umbuchung? -->
             <h2>Budgetumbuchung</h2>
-            <select id="quellBudget" name="quellBudget" required>
-                <!-- optionen aus datenbank holen-->
-                <option value="1">Einkäufe</option>
-            </select>
+            <select id="quellBudget" name="quellBudget" ></select>
+            <select id="zielBudget" name="zielBudget" ></select>
 
-            <select id="zielBudget" name="zielBudget" required>
-                <!-- optionen aus datenbank holen-->
-                <option value="1">Einkäufe</option>
-            </select>
-
-            <input id="betrag" name="betrag" type="text" inputmode="decimal" pattern="[0-9.,]+" required>
+            <input name="betrag" type="text" inputmode="decimal" pattern="[0-9.,]+" >
 
             <p>"quellBudget": -x €</p>
             <p>"zielBudget": +x €</p>

@@ -66,6 +66,28 @@ function initTransaktionsartenSelect()
     });
 }
 
+function initUmbuchungKontenSelect() 
+{
+    if (debug) console.log("Aktion: initUmbuchungKontenSelect.");
+
+    const quellKontoSelect  = document.getElementById("quellKonto");
+    const zielKontoSelect   = document.getElementById("zielKonto");
+    
+    [quellKontoSelect, zielKontoSelect].forEach(select => {
+        for(let konto of konten) 
+        {
+            let option      = document.createElement("option");
+            option.value    = konto.konto_id;
+            option.text     = konto.name;
+            if (konto.konto_id == 1) option.defaultSelected = true;
+            select.add(option);
+        }
+    });
+    
+
+    //TODO: konto welches in quell konto ausgewählt wurde, aus ziel konto select ausblenden und vice versa
+}
+
 function updateSubForm(transaktionsart_id) 
 {
     if (debug) console.log("Aktion: updateSubForm: transaktionsart_id: ", transaktionsart_id);
@@ -86,6 +108,7 @@ function updateSubForm(transaktionsart_id)
         normaleBuchungContainer.style.display     = "none";
         umbuchungContainer.style.display          = "flex";
         budgetUmbuchungContainer.style.display    = "none";
+        initUmbuchungKontenSelect();
     }
 
     if (transaktionsart_id == 4)
@@ -146,7 +169,7 @@ async function getBudgets()
 
 function initButtonEventListeners() 
 {
-    if (debug) console.log("Aktin: initButtonEventListeners");
+    if (debug) console.log("Aktion: initButtonEventListeners");
 
     document.getElementById("neueBuchung").addEventListener("click", function () { renderBuchungszeile(); });
     document.getElementById("neueBudgetBuchung").addEventListener("click", function () { renderBudgetBuchungszeile(); });
@@ -167,12 +190,12 @@ function updateBetragsanzeigen()
     const budgetNochOffen   = document.getElementById("budgetNochOffen");
     
     let buchungenSumme = 0;
-    for (let buchung of leseBuchungen()) buchungenSumme=+buchung.betrag;
+    for (let buchung of leseBuchungen()) buchungenSumme = buchungenSumme + buchung.betrag;
     kontoVerbucht.textContent   = buchungenSumme;
     kontoNochOffen.textContent  = gesamtbetragInput.value - buchungenSumme;
 
     let budgetBuchungenSumme = 0;
-    for (let budgetBuchung of leseBudgetBuchungen()) budgetBuchungenSumme=+budgetBuchung.betrag;
+    for (let budgetBuchung of leseBudgetBuchungen()) budgetBuchungenSumme = budgetBuchungenSumme + budgetBuchung.betrag;
     budgetVerbucht.textContent  = budgetBuchungenSumme;
     budgetNochOffen.textContent = gesamtbetragInput.value - budgetBuchungenSumme;
 }
@@ -272,6 +295,7 @@ function resetAlleZeilen()
 
     document.getElementById("buchungenContainer").innerHTML = "";
     document.getElementById("budgetBuchungenContainer").innerHTML = "";
+    updateBetragsanzeigen();
 }
 
 
@@ -296,6 +320,7 @@ async function speichereTransaktion()
         if (debug) console.log("Transaktion erfolgreich gespeichert., transaktion: ",transaktion);
 
         form.reset();
+        resetAlleZeilen();
     }
     catch (error) 
     {
