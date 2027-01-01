@@ -14,7 +14,10 @@ async function apiRequest(pfad, methode = "GET", daten = null)
     {
         const fehler = await response.json().catch(() => null);
 
-        throw new Error(fehler?.meldung ?? `HTTP-Fehler: ${response.status}`);
+        const error = new Error(fehler?.meldung ?? `HTTP-Fehler: ${response.status}`);
+        error.status = response.status;
+        
+        throw error;
     }
 
     if (response.status === 204) return null;

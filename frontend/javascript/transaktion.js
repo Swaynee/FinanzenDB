@@ -295,7 +295,20 @@ async function speichereTransaktion()
         budgetBuchungen: leseBudgetBuchungen()
     };
 
-    let transaktion = await apiRequest("/api/transaktionen", "POST", data);
+    try 
+    {
+        let transaktion = await apiRequest("/api/transaktionen", "POST", data);
+
+        if (debug) console.log("Transaktion erfolgreich gespeichert., transaktion: ",transaktion);
+
+        form.reset();
+    }
+    catch (error) 
+    {
+        console.error("Speichern der Transaktion fehlgeschlagen: ", error);
+        alert(error.message);
+    }
+    
 
 }
 
