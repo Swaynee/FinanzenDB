@@ -424,8 +424,6 @@ async function speichereTransaktion()
         console.error("Speichern der Transaktion fehlgeschlagen: ", error);
         alert(error.message);
     }
-    
-
 }
 
 function leseTransaktion(form) 
@@ -485,6 +483,33 @@ function leseBudgetBuchungen()
         budgetBuchungen.push(budgetBuchung);
     }
     return budgetBuchungen;
+}
+
+async function generiereWiederkehrendeTransaktionen() 
+{
+    let planungsmonat = document.getElementById("wiederkehrendMonat").value;
+
+    if (debug) console.log("Aktion: generiereWiederkehrendeTransaktionen, planungsmonat: ",planungsmonat);
+    
+    let jahr = planungsmonat.split("-")[0];
+    let monat = planungsmonat.split("-")[1];
+
+    let data = {};
+
+    let params = new URLSearchParams({"jahr": jahr, "monat": monat});
+    let url = `/api/transaktionen/generieren?${params}`;
+
+    try 
+    {
+        let erfolgreich = await apiRequest(url, "POST", data);
+
+        if (debug) console.log("Wiederkehrende Transaktionen erfolgreich gespeichert: ",erfolgreich);
+    }
+    catch (error) 
+    {
+        console.error("Generierung der Wiederkehrende Transaktionen fehlgeschlagen: ", error);
+        alert(error.message);
+    }
 }
 
 /* ------------------------------ Utility ------------------------------ */
