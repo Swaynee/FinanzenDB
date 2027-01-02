@@ -51,13 +51,8 @@
         <div id="umbuchungContainer" style="display:none; flex-direction:column;"> <!-- Konten Umbuchung? -->
             <h2>Kontenumbuchung</h2>
 
-            <div><label for="quellKonto">Quell-Konto:</label><select id="quellKonto" name="konto_id" ></select></div>
-            <div><label for="zielKonto">Ziel-Konto:</label><select id="zielKonto" name="konto_id" ></select></div>
-
-            <div><label for="betrag">Betrag:</label><input name="betrag" type="text" inputmode="decimal" pattern="[0-9.,]+" ></div>
-
-            <div><p>"quellKonto": -x €</p></div>
-            <div><p>"zielKonto": +x €</p></div>
+            <div class="buchungszeile"><label for="quellKonto">Quell-Konto:</label><select id="quellKonto" name="konto_id"></select><input id="quellKontoBetrag" name="betrag" type="text" value="0" readonly></div>
+            <div class="buchungszeile"><label for="zielKonto">Ziel-Konto:</label><select id="zielKonto" name="konto_id"></select><input id="zielKontoBetrag" name="betrag" type="text" value="0" readonly></div>
         </div>
     
 

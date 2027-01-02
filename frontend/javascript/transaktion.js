@@ -88,6 +88,20 @@ function initUmbuchungKontenSelect()
     //TODO: konto welches in quell konto ausgewählt wurde, aus ziel konto select ausblenden und vice versa
 }
 
+function initUmbuchungsbetragSync() 
+{
+    if (debug) console.log("Aktion: initUmbuchungsbetragSync");
+
+    const gesamtbetrag      = document.getElementById("gesamtbetrag");
+    const quellKontoBetrag  = document.getElementById("quellKontoBetrag");
+    const zielKontoBetrag   = document.getElementById("zielKontoBetrag");
+    
+    gesamtbetrag.addEventListener("input", function() {
+        quellKontoBetrag.value = (-1)*normalizeNumber(gesamtbetrag.value);
+        zielKontoBetrag.value = normalizeNumber(gesamtbetrag.value);
+    });
+}
+
 function updateSubForm(transaktionsart_id) 
 {
     if (debug) console.log("Aktion: updateSubForm: transaktionsart_id: ", transaktionsart_id);
@@ -109,6 +123,7 @@ function updateSubForm(transaktionsart_id)
         umbuchungContainer.style.display          = "flex";
         budgetUmbuchungContainer.style.display    = "none";
         initUmbuchungKontenSelect();
+        initUmbuchungsbetragSync();
     }
 
     if (transaktionsart_id == 4)
@@ -188,7 +203,7 @@ function updateBetragsanzeigen()
 
     const budgetVerbucht    = document.getElementById("budgetVerbucht");
     const budgetNochOffen   = document.getElementById("budgetNochOffen");
-    
+
     let buchungenSumme = 0;
     for (let buchung of leseBuchungen()) buchungenSumme = buchungenSumme + buchung.betrag;
     kontoVerbucht.textContent   = buchungenSumme;
