@@ -8,11 +8,11 @@ function pageInit()
 {
     initSelectOptionen();
     initButtonEventListeners();
+    initGesamtbetrag();
     
-    document.getElementById("gesamtbetrag").addEventListener("change", function() {
-        updateBetragsanzeigen();
-    });
 }
+
+/* ------------------------------ GET & init selects ------------------------------ */
 
 function initSelectOptionen() 
 {
@@ -62,8 +62,34 @@ function initTransaktionsartenSelect()
     }
 
     taSelect.addEventListener("change", function () {
-        updateSubForm(this.value);
+        updateSubForm();
     });
+    updateSubForm();
+}
+
+
+async function initKonten() 
+{
+    try 
+    {
+        konten = await getKonten();
+        initUmbuchungKontenSelect();
+    }
+    catch (error) 
+    {
+        console.error("Konten konnten nicht geladen werden: ", error);
+    }
+}
+
+async function getKonten() 
+{
+    if (debug) console.log("Aktion: getKonten.");
+
+    const data = await apiRequest("/api/konten");
+
+    if (debug) console.log("fetched Konten: ",data);
+
+    return data;
 }
 
 function initUmbuchungKontenSelect() 
@@ -88,81 +114,13 @@ function initUmbuchungKontenSelect()
     //TODO: konto welches in quell konto ausgewählt wurde, aus ziel konto select ausblenden und vice versa
 }
 
-function initUmbuchungsbetragSync() 
-{
-    if (debug) console.log("Aktion: initUmbuchungsbetragSync");
-
-    const gesamtbetrag      = document.getElementById("gesamtbetrag");
-    const quellKontoBetrag  = document.getElementById("quellKontoBetrag");
-    const zielKontoBetrag   = document.getElementById("zielKontoBetrag");
-    
-    gesamtbetrag.addEventListener("input", function() {
-        quellKontoBetrag.value = (-1)*normalizeNumber(gesamtbetrag.value);
-        zielKontoBetrag.value = normalizeNumber(gesamtbetrag.value);
-    });
-}
-
-function updateSubForm(transaktionsart_id) 
-{
-    if (debug) console.log("Aktion: updateSubForm: transaktionsart_id: ", transaktionsart_id);
-
-    const normaleBuchungContainer   = document.getElementById("normaleBuchungContainer");
-    const umbuchungContainer        = document.getElementById("umbuchungContainer");
-    const budgetUmbuchungContainer  = document.getElementById("budgetUmbuchungContainer");
-
-    if ((transaktionsart_id == 1) || (transaktionsart_id == 3)) 
-    {
-        normaleBuchungContainer.style.display     = "flex";
-        umbuchungContainer.style.display          = "none";
-        budgetUmbuchungContainer.style.display    = "none";
-    }
-
-    if (transaktionsart_id == 2) 
-    {
-        normaleBuchungContainer.style.display     = "none";
-        umbuchungContainer.style.display          = "flex";
-        budgetUmbuchungContainer.style.display    = "none";
-        initUmbuchungKontenSelect();
-        initUmbuchungsbetragSync();
-    }
-
-    if (transaktionsart_id == 4)
-    {
-        normaleBuchungContainer.style.display     = "none";
-        budgetUmbuchungContainer.style.display    = "none";
-        umbuchungContainer.style.display          = "flex";
-    }
-}
-
-
-async function initKonten() 
-{
-    try 
-    {
-        konten = await getKonten();
-    }
-    catch (error) 
-    {
-        console.error("Konten konnten nicht geladen werden: ", error);
-    }
-}
-
-async function getKonten() 
-{
-    if (debug) console.log("Aktion: getKonten.");
-
-    const data = await apiRequest("/api/konten");
-
-    if (debug) console.log("fetched Konten: ",data);
-
-    return data;
-}
 
 async function initBudgets() 
 {
     try 
     {
         budgets = await getBudgets();
+        initUmbuchungBudgetSelect();
     }
     catch (error) 
     {
@@ -181,6 +139,28 @@ async function getBudgets()
     return data;
 }
 
+function initUmbuchungBudgetSelect() 
+{
+    if (debug) console.log("Aktion: initUmbuchungBudgetSelect.");
+
+    const quellBudgetSelect  = document.getElementById("quellBudget");
+    const zielBudgetSelect   = document.getElementById("zielBudget");
+    
+    [quellBudgetSelect, zielBudgetSelect].forEach(select => {
+        for(let budget of budgets) 
+        {
+            let option      = document.createElement("option");
+            option.value    = budget.budget_id;
+            option.text     = budget.name;
+            select.add(option);
+        }
+    });
+    
+
+    //TODO: konto welches in quell konto ausgewählt wurde, aus ziel konto select ausblenden und vice versa
+}
+
+/* ------------------------------ Event listeners ------------------------------ */
 
 function initButtonEventListeners() 
 {
@@ -192,28 +172,19 @@ function initButtonEventListeners()
     document.getElementById("resetButton").addEventListener("click", function() { resetAlleZeilen(); });
 }
 
-function updateBetragsanzeigen() 
+function initGesamtbetrag() 
 {
-    if (debug) console.log("Aktion: updateBetragsanzeigen");
+    if (debug) console.log("Aktion: initGesamtbetrag");
 
     const gesamtbetragInput = document.getElementById("gesamtbetrag");
 
-    const kontoVerbucht     = document.getElementById("kontoVerbucht");
-    const kontoNochOffen    = document.getElementById("kontoNochOffen");
-
-    const budgetVerbucht    = document.getElementById("budgetVerbucht");
-    const budgetNochOffen   = document.getElementById("budgetNochOffen");
-
-    let buchungenSumme = 0;
-    for (let buchung of leseBuchungen()) buchungenSumme = buchungenSumme + buchung.betrag;
-    kontoVerbucht.textContent   = buchungenSumme;
-    kontoNochOffen.textContent  = gesamtbetragInput.value - buchungenSumme;
-
-    let budgetBuchungenSumme = 0;
-    for (let budgetBuchung of leseBudgetBuchungen()) budgetBuchungenSumme = budgetBuchungenSumme + budgetBuchung.betrag;
-    budgetVerbucht.textContent  = budgetBuchungenSumme;
-    budgetNochOffen.textContent = gesamtbetragInput.value - budgetBuchungenSumme;
+    gesamtbetragInput.addEventListener("input", function() {
+        updateBetragsanzeigen();
+        updateUmbuchungsbetraege();
+    });
 }
+
+/* ------------------------------ Anzeige ------------------------------ */
 
 function renderBuchungszeile() 
 {
@@ -310,9 +281,97 @@ function resetAlleZeilen()
 
     document.getElementById("buchungenContainer").innerHTML = "";
     document.getElementById("budgetBuchungenContainer").innerHTML = "";
-    updateBetragsanzeigen();
+    setTimeout(() => { 
+        updateBetragsanzeigen(); 
+        updateSubForm(); 
+    }, 0);
 }
 
+function updateBetragsanzeigen() 
+{
+    let gesamtbetrag        = document.getElementById("gesamtbetrag").value;
+
+    if (debug) console.log("Aktion: updateBetragsanzeigen, gesamtbetrag: ",gesamtbetrag);
+
+    const kontoVerbucht     = document.getElementById("kontoVerbucht");
+    const kontoNochOffen    = document.getElementById("kontoNochOffen");
+
+    const budgetVerbucht    = document.getElementById("budgetVerbucht");
+    const budgetNochOffen   = document.getElementById("budgetNochOffen");
+
+    let buchungenSumme = 0;
+    for (let buchung of leseBuchungen()) buchungenSumme = buchungenSumme + buchung.betrag;
+    kontoVerbucht.textContent   = buchungenSumme;
+    kontoNochOffen.textContent  = gesamtbetrag - buchungenSumme;
+
+    let budgetBuchungenSumme = 0;
+    for (let budgetBuchung of leseBudgetBuchungen()) budgetBuchungenSumme = budgetBuchungenSumme + budgetBuchung.betrag;
+    budgetVerbucht.textContent  = budgetBuchungenSumme;
+    budgetNochOffen.textContent = gesamtbetrag - budgetBuchungenSumme;
+}
+
+function updateUmbuchungsbetraege() 
+{
+    let gesamtbetrag        = document.getElementById("gesamtbetrag").value;
+
+    if (debug) console.log("Aktion: updateUmbuchungsbetraege, gesamtbetrag: ",gesamtbetrag);
+
+    const quellKontoBetrag  = document.getElementById("quellKontoBetrag");
+    const zielKontoBetrag   = document.getElementById("zielKontoBetrag");
+
+    const quellBudgetBetrag = document.getElementById("quellBudgetBetrag");
+    const zielBudgetBetrag  = document.getElementById("zielBudgetBetrag");
+
+    quellKontoBetrag.value  = (-1)*gesamtbetrag;
+    zielKontoBetrag.value   = gesamtbetrag;
+    quellBudgetBetrag.value = (-1)*gesamtbetrag;
+    zielBudgetBetrag.value  = gesamtbetrag;
+}
+
+
+function updateSubForm() 
+{
+    const transaktionsart = document.getElementById("transaktionsart_id").value;
+
+    if (debug) console.log("Aktion: updateSubForm: transaktionsart: ", transaktionsart);
+
+    zeigeFieldset("buchungenFieldset", false);
+    zeigeFieldset("umbuchungFieldset", false);
+    zeigeFieldset("budgetBuchungenFieldset", false);
+    zeigeFieldset("budgetUmbuchungFieldset", false);
+
+    let fieldsets = [];
+
+    switch (Number(transaktionsart)) 
+    {
+        case 1: case 3:
+            fieldsets.push("buchungenFieldset","budgetBuchungenFieldset");
+            break;
+        case 2:
+            fieldsets.push("umbuchungFieldset");
+            break;
+        case 4: case 6:
+            fieldsets.push("budgetBuchungenFieldset");
+            break;
+        case 5:
+            fieldsets.push("budgetUmbuchungFieldset");
+            break;
+    }
+    fieldsets.forEach(fieldsetId => { zeigeFieldset(fieldsetId, true) });
+}
+
+function zeigeFieldset(fieldsetId, aktiv) 
+{
+    if (debug && aktiv) console.log(`Aktion: zeigeFieldset: fieldsetId: ${fieldsetId}, aktiv: ${aktiv}`);
+
+    const fieldset = document.getElementById(fieldsetId);
+    
+    fieldset.hidden     = !aktiv;
+    fieldset.disabled   = !aktiv;
+}
+
+
+/* ------------------------------ POST funktionen ------------------------------ */
 
 async function speichereTransaktion() 
 {
@@ -366,12 +425,13 @@ function leseBuchungen()
     if (debug) console.log("Aktion: leseBuchungen");
 
     const buchungen = [];
-    const zeilen = document.querySelectorAll(".buchungszeile");
+    const zeilen = document.querySelectorAll("fieldset:not([disabled]) .buchungszeile");
 
+    console.log("zeilen: ", zeilen);
     for (let zeile of zeilen) 
     {
-        let kontoId = zeile.querySelector('[name="konto_id"]').value;
-        let betrag = zeile.querySelector('[name="betrag"]').value;
+        let kontoId = zeile.querySelector("[name='konto_id']").value;
+        let betrag = zeile.querySelector("[name='betrag']").value;
 
         let buchung = 
         {
@@ -388,7 +448,7 @@ function leseBudgetBuchungen()
     if (debug) console.log("Aktion: leseBudgetBuchungen");
 
     const budgetBuchungen = [];
-    const zeilen = document.querySelectorAll(".budgetBuchungszeile");
+    const zeilen = document.querySelectorAll("fieldset:not([disabled]) .budgetBuchungszeile");
 
     for (let zeile of zeilen) 
     {

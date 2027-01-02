@@ -20,6 +20,7 @@ var debug = false;
     -umwandlung zu gültiger zahl vorm abschicken,
     -min/max entsprechend bei einnahme/ausgabe
     -eingaben sollen direkt beim verlassen des felds auf währung formatiert werden eg 123 -> 123,00
+        -umwandeln von anzeige format zu rechenbarer nummer und wieder zurück für die anzeige 
 */
 
 /*

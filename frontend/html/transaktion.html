@@ -23,13 +23,18 @@
 <form id="transaktionForm" method="" action="">
     <div>
 
-        <div><label for="transaktionsart">Transaktionsart:</label><select id="transaktionsart_id" name="transaktionsart_id" required></select></div>
-        <div><label for="datum">Datum:</label><input id="datum" name="datum" type="date" required></div>
-        <div><label for="planungsmonat">Planungsmonat:</label><input id="planungsmonat" name="planungsmonat" type="month" required></div>
-        <div><label for="beschreibung">Beschreibung:</label><input id="beschreibung" name="beschreibung" type="text" maxlength="255" required></div>
-        <div><label for="gesamtbetrag">Gesamtbetrag:</label><input id="gesamtbetrag" name="gesamtbetrag" type="text" inputmode="decimal" pattern="[0-9.,]+" required value="0"></div>
+        <fieldset id="transaktionFieldset">
 
-        <div id="normaleBuchungContainer" style="display:flex; flex-direction:column;"> <!-- Einnahme/Ausgabe? -->
+            <div><label for="transaktionsart">Transaktionsart:</label><select id="transaktionsart_id" name="transaktionsart_id" required></select></div>
+            <div><label for="datum">Datum:</label><input id="datum" name="datum" type="date" required></div>
+            <div><label for="planungsmonat">Planungsmonat:</label><input id="planungsmonat" name="planungsmonat" type="month" required></div>
+            <div><label for="beschreibung">Beschreibung:</label><input id="beschreibung" name="beschreibung" type="text" maxlength="255" required></div>
+            <div><label for="gesamtbetrag">Gesamtbetrag:</label><input id="gesamtbetrag" name="gesamtbetrag" type="text" inputmode="decimal" pattern="[0-9.,]+" required value="0"></div>
+        
+        </fieldset>
+        
+
+        <fieldset id="buchungenFieldset" hidden disabled> <!-- Einnahme/Ausgabe? -->
 
             <h2>Kontobuchungen</h2>
             <div id="buchungenContainer"></div>
@@ -39,6 +44,19 @@
             <div><span>Verbucht: </span><span id="kontoVerbucht">0</span><span> €</span></div>
             <div><span>noch offen: </span><span id="kontoNochOffen">0</span><span> €</span></div>
 
+        </fieldset>
+    
+        <fieldset id="umbuchungFieldset" hidden disabled> <!-- Konten Umbuchung? -->
+
+            <h2>Kontenumbuchung</h2>
+
+            <div class="buchungszeile"><label for="quellKonto">Quell-Konto:</label><select id="quellKonto" name="konto_id" required></select><input id="quellKontoBetrag" name="betrag" type="text" value="0" readonly required></div>
+            <div class="buchungszeile"><label for="zielKonto">Ziel-Konto:</label><select id="zielKonto" name="konto_id" required></select><input id="zielKontoBetrag" name="betrag" type="text" value="0" readonly required></div>
+        
+        </fieldset>
+
+        <fieldset id="budgetBuchungenFieldset" hidden disabled> <!-- Einnahme/Ausgabe? -->
+
             <h2>Budgetbuchungen</h2>
             <div id="budgetBuchungenContainer"></div>
            
@@ -46,26 +64,17 @@
 
             <div><span>Verbucht: </span><span id="budgetVerbucht">0</span><span> €</span></div>
             <div><span>noch offen: </span><span id="budgetNochOffen">0</span><span> €</span></div>
-        </div>
+        
+        </fieldset>
     
-        <div id="umbuchungContainer" style="display:none; flex-direction:column;"> <!-- Konten Umbuchung? -->
-            <h2>Kontenumbuchung</h2>
+        <fieldset id="budgetUmbuchungFieldset" hidden disabled> <!-- Budget Umbuchung? -->
 
-            <div class="buchungszeile"><label for="quellKonto">Quell-Konto:</label><select id="quellKonto" name="konto_id"></select><input id="quellKontoBetrag" name="betrag" type="text" value="0" readonly></div>
-            <div class="buchungszeile"><label for="zielKonto">Ziel-Konto:</label><select id="zielKonto" name="konto_id"></select><input id="zielKontoBetrag" name="betrag" type="text" value="0" readonly></div>
-        </div>
-    
-
-        <div id="budgetUmbuchungContainer" style="display:none; flex-direction:column;"> <!-- Budget Umbuchung? -->
             <h2>Budgetumbuchung</h2>
-            <select id="quellBudget" name="quellBudget" ></select>
-            <select id="zielBudget" name="zielBudget" ></select>
 
-            <input name="betrag" type="text" inputmode="decimal" pattern="[0-9.,]+" >
+            <div class="budgetBuchungszeile"><label for="quellBudget">Quell-Budget:</label><select id="quellBudget" name="budget_id" required></select><input id="quellBudgetBetrag" name="betrag" type="text" value="0" readonly required></div>
+            <div class="budgetBuchungszeile"><label for="zielBudget">Ziel-Budget:</label><select id="zielBudget" name="budget_id" required></select><input id="zielBudgetBetrag" name="betrag" type="text" value="0" readonly required></div>
 
-            <p>"quellBudget": -x €</p>
-            <p>"zielBudget": +x €</p>
-        </div>
+        </fieldset>
 
         <div>
             <button id="resetButton" type="reset">zuruecksetzen</button>
