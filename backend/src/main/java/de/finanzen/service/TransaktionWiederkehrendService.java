@@ -54,6 +54,8 @@ public class TransaktionWiederkehrendService
     {
         validiere(transaktionWiederkehrend);
 
+        transaktionWiederkehrend.setBetrag(transaktionWiederkehrend.getBetrag().abs());
+
         if (transaktionWiederkehrend.getId() != 0) throw new ValidationException("Eine neue TransaktionWiederkehrend darf noch keine ID besitzen.");
 
         boolean erfolgreich = transaktionWiederkehrendRepository.save(transaktionWiederkehrend);
@@ -64,6 +66,8 @@ public class TransaktionWiederkehrendService
     public boolean aktualisiere(TransaktionWiederkehrend transaktionWiederkehrend) throws SQLException
     {
         validiere(transaktionWiederkehrend);
+
+        transaktionWiederkehrend.setBetrag(transaktionWiederkehrend.getBetrag().abs());
 
         if (transaktionWiederkehrend.getId() <= 0) throw new ValidationException("Die TransaktionWiederkehrend besitzt keine gültige ID.");
 
@@ -87,12 +91,8 @@ public class TransaktionWiederkehrendService
 
         if (tw.getTransaktionsart() == null) throw new ValidationException("Die TransaktionWiederkehrend benötigt eine Transaktionsart.");
 
-        if (tw.getKonto() == null && tw.getBudget() == null) throw new ValidationException("Es muss mindestens ein Konto oder Budget angegeben werden.");
         if (tw.getKonto() != null && tw.getKonto().getId() <= 0) throw new ValidationException("Ungültige Konto-ID.");
-
         if (tw.getKontoZiel() != null && tw.getKontoZiel().getId() <= 0) throw new ValidationException("Ungültige Zielkonto-ID.");
-        if (tw.getKontoZiel() != null && tw.getKonto() == null) throw new ValidationException("Ein Zielkonto benötigt ein Quellkonto.");
-        if (tw.getBudgetZiel() != null && tw.getBudget() == null) throw new ValidationException("Ein Zielbudget benötigt ein Quellbudget.");
 
         if (tw.getKonto() != null && tw.getKontoZiel() != null && tw.getKonto().getId() == tw.getKontoZiel().getId()) throw new ValidationException("Quellkonto und Zielkonto dürfen nicht identisch sein.");
 
@@ -104,6 +104,7 @@ public class TransaktionWiederkehrendService
         if (tw.getPlanungsmonatVersatz() < -31 || tw.getPlanungsmonatVersatz() > 31) throw new ValidationException("Der Planungsmonatversatz muss zwischen -31 und 31 liegen.");
 
         if (transaktionsartRepository.getById(tw.getTransaktionsart().getId()) == null) throw new ValidationException("Die Transaktionsart existiert nicht.");
+        validiereTransaktionsart(tw);
 
         validiereKonto(tw.getKonto());
         validiereKonto(tw.getKontoZiel());
@@ -126,6 +127,34 @@ public class TransaktionWiederkehrendService
         Budget vorhanden = budgetRepository.getById(budget.getId());
         if (vorhanden == null) throw new ValidationException("Das Budget existiert nicht.");
         if (!vorhanden.istAktiv()) throw new ValidationException("Das Budget ist deaktiviert.");
+    }
+
+    private void validiereTransaktionsart(TransaktionWiederkehrend tw)
+    {
+        switch (tw.getTransaktionsart().getId())
+        {
+            case 1, 3 ->
+            {
+                if (tw.getKonto() == null) throw new ValidationException("Einnahmen und Ausgaben benötigen ein Konto.");
+                if (tw.getKontoZiel() != null || tw.getBudgetZiel() != null) throw new ValidationException("Einnahmen und Ausgaben dürfen keine Zielkonten oder Zielbudgets enthalten.");
+            }
+            case 2 ->
+            {
+                if (tw.getKonto() == null || tw.getKontoZiel() == null) throw new ValidationException("Eine Umbuchung benötigt ein Quell- und Zielkonto.");
+                if (tw.getBudget() != null || tw.getBudgetZiel() != null) throw new ValidationException("Eine Umbuchung darf keine Budgets enthalten.");
+            }
+            case 4, 6 ->
+            {
+                if (tw.getBudget() == null) throw new ValidationException("Budgetzuweisungen und Budgetkürzungen benötigen ein Budget.");
+                if (tw.getKonto() != null || tw.getKontoZiel() != null || tw.getBudgetZiel() != null) throw new ValidationException("Budgetzuweisungen und Budgetkürzungen dürfen keine Konten oder Zielbudgets enthalten.");
+            }
+            case 5 ->
+            {
+                if (tw.getBudget() == null || tw.getBudgetZiel() == null) throw new ValidationException("Eine Budgetumbuchung benötigt ein Quell- und Zielbudget.");
+                if (tw.getKonto() != null || tw.getKontoZiel() != null) throw new ValidationException("Eine Budgetumbuchung darf keine Konten enthalten.");
+            }
+            default -> throw new ValidationException("Unbekannte Transaktionsart.");
+        }
     }
 
     public LocalDate mapBuchungstag(int zahlungsjahr, int zahlungsmonat, int zahlungstag)
