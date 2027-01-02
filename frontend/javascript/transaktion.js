@@ -9,7 +9,7 @@ function pageInit()
     initSelectOptionen();
     initButtonEventListeners();
     initGesamtbetrag();
-    
+    initBetragInputs();
 }
 
 /* ------------------------------ GET & init selects ------------------------------ */
@@ -178,9 +178,21 @@ function initGesamtbetrag()
 
     const gesamtbetragInput = document.getElementById("gesamtbetrag");
 
-    gesamtbetragInput.addEventListener("input", function() {
+    gesamtbetragInput.addEventListener("change", function() {
         updateBetragsanzeigen();
         updateUmbuchungsbetraege();
+    });
+}
+
+function initBetragInputs() 
+{
+    if (debug) console.log("Aktion: initBetragInputs");
+
+    const form = document.getElementById("transaktionForm");
+    form.addEventListener("focusout", function(event) {
+        const input = event.target;
+        if (!input.matches(".betragsfeld")) return;
+        formatBetragsfeld(input);
     });
 }
 
@@ -206,12 +218,13 @@ function renderBuchungszeile()
         kontoSelect.add(option);
     }
 
-    let betragInput     = document.createElement("input");
-    betragInput.name    = "betrag";
-    betragInput.type    = "text";
-    betragInput.pattern = "[0-9.,]+";
-    betragInput.required= true;
-    betragInput.value   = 0;
+    let betragInput         = document.createElement("input");
+    betragInput.name        = "betrag";
+    betragInput.classList.add("betragsfeld");
+    betragInput.type        = "text";
+    betragInput.inputmode   = "decimal";
+    betragInput.required    = true;
+    betragInput.placeholder = "0,00";
     betragInput.addEventListener("change", function() { 
         updateBetragsanzeigen();
     });
@@ -250,12 +263,13 @@ function renderBudgetBuchungszeile()
         budgetSelect.add(option);
     }
 
-    let betragInput     = document.createElement("input");
-    betragInput.name    = "betrag";
-    betragInput.type    = "text";
-    betragInput.pattern = "[0-9.,]+";
-    betragInput.required= true;
-    betragInput.value   = 0;
+    let betragInput         = document.createElement("input");
+    betragInput.name        = "betrag";
+    betragInput.classList.add("betragsfeld");
+    betragInput.type        = "text";
+    betragInput.inputmode   = "decimal";
+    betragInput.required    = true;
+    betragInput.placeholder = "0,00";
     betragInput.addEventListener("change", function() { 
         updateBetragsanzeigen(); 
     });
@@ -289,7 +303,8 @@ function resetAlleZeilen()
 
 function updateBetragsanzeigen() 
 {
-    let gesamtbetrag        = document.getElementById("gesamtbetrag").value;
+    let gesamtbetrag= document.getElementById("gesamtbetrag").value;
+    gesamtbetrag    = normalizeNumber(gesamtbetrag);
 
     if (debug) console.log("Aktion: updateBetragsanzeigen, gesamtbetrag: ",gesamtbetrag);
 
@@ -301,19 +316,20 @@ function updateBetragsanzeigen()
 
     let buchungenSumme = 0;
     for (let buchung of leseBuchungen()) buchungenSumme = buchungenSumme + buchung.betrag;
-    kontoVerbucht.textContent   = buchungenSumme;
-    kontoNochOffen.textContent  = gesamtbetrag - buchungenSumme;
+    kontoVerbucht.textContent   = formatNumber(buchungenSumme);
+    kontoNochOffen.textContent  = formatNumber(gesamtbetrag-buchungenSumme);
 
     let budgetBuchungenSumme = 0;
     for (let budgetBuchung of leseBudgetBuchungen()) budgetBuchungenSumme = budgetBuchungenSumme + budgetBuchung.betrag;
-    budgetVerbucht.textContent  = budgetBuchungenSumme;
-    budgetNochOffen.textContent = gesamtbetrag - budgetBuchungenSumme;
+    budgetVerbucht.textContent  = formatNumber(budgetBuchungenSumme);
+    budgetNochOffen.textContent = formatNumber(gesamtbetrag-budgetBuchungenSumme);
 }
 
 function updateUmbuchungsbetraege() 
 {
-    let gesamtbetrag        = document.getElementById("gesamtbetrag").value;
-
+    let gesamtbetrag= document.getElementById("gesamtbetrag").value;
+    gesamtbetrag    = normalizeNumber(gesamtbetrag);
+    
     if (debug) console.log("Aktion: updateUmbuchungsbetraege, gesamtbetrag: ",gesamtbetrag);
 
     const quellKontoBetrag  = document.getElementById("quellKontoBetrag");
@@ -323,9 +339,16 @@ function updateUmbuchungsbetraege()
     const zielBudgetBetrag  = document.getElementById("zielBudgetBetrag");
 
     quellKontoBetrag.value  = (-1)*gesamtbetrag;
+    formatBetragsfeld(quellKontoBetrag);
+
     zielKontoBetrag.value   = gesamtbetrag;
+    formatBetragsfeld(zielKontoBetrag);
+
     quellBudgetBetrag.value = (-1)*gesamtbetrag;
+    formatBetragsfeld(quellBudgetBetrag);
+
     zielBudgetBetrag.value  = gesamtbetrag;
+    formatBetragsfeld(zielBudgetBetrag);
 }
 
 
@@ -427,7 +450,6 @@ function leseBuchungen()
     const buchungen = [];
     const zeilen = document.querySelectorAll("fieldset:not([disabled]) .buchungszeile");
 
-    console.log("zeilen: ", zeilen);
     for (let zeile of zeilen) 
     {
         let kontoId = zeile.querySelector("[name='konto_id']").value;
@@ -463,6 +485,35 @@ function leseBudgetBuchungen()
         budgetBuchungen.push(budgetBuchung);
     }
     return budgetBuchungen;
+}
+
+/* ------------------------------ Utility ------------------------------ */
+
+function formatBetragsfeld(input)
+{
+    input.setCustomValidity("");
+    if (input.value.trim() === "") return;
+
+    try
+    {
+        let betrag  = normalizeNumber(input.value);
+        input.value = formatNumber(betrag);
+    }
+    catch (error)
+    {
+        input.setCustomValidity(error.message);
+        input.reportValidity();
+    }
+}
+
+function berechneRestbetrag() 
+{
+
+}
+
+function validiereBuchungssummen() 
+{
+    
 }
 
 pageInit();

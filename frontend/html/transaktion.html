@@ -29,7 +29,7 @@
             <div><label for="datum">Datum:</label><input id="datum" name="datum" type="date" required></div>
             <div><label for="planungsmonat">Planungsmonat:</label><input id="planungsmonat" name="planungsmonat" type="month" required></div>
             <div><label for="beschreibung">Beschreibung:</label><input id="beschreibung" name="beschreibung" type="text" maxlength="255" required></div>
-            <div><label for="gesamtbetrag">Gesamtbetrag:</label><input id="gesamtbetrag" name="gesamtbetrag" type="text" inputmode="decimal" pattern="[0-9.,]+" required value="0"></div>
+            <div><label for="gesamtbetrag">Gesamtbetrag:</label><input id="gesamtbetrag" name="gesamtbetrag" class="betragsfeld" type="text" inputmode="decimal" placeholder="0,00" required></div>
         
         </fieldset>
         
@@ -50,8 +50,8 @@
 
             <h2>Kontenumbuchung</h2>
 
-            <div class="buchungszeile"><label for="quellKonto">Quell-Konto:</label><select id="quellKonto" name="konto_id" required></select><input id="quellKontoBetrag" name="betrag" type="text" value="0" readonly required></div>
-            <div class="buchungszeile"><label for="zielKonto">Ziel-Konto:</label><select id="zielKonto" name="konto_id" required></select><input id="zielKontoBetrag" name="betrag" type="text" value="0" readonly required></div>
+            <div class="buchungszeile"><label for="quellKonto">Quell-Konto:</label><select id="quellKonto" name="konto_id" required></select><input id="quellKontoBetrag" name="betrag" class="betragsfeld" type="text" inputmode="decimal" placeholder="0,00" readonly required></div>
+            <div class="buchungszeile"><label for="zielKonto">Ziel-Konto:</label><select id="zielKonto" name="konto_id" required></select><input id="zielKontoBetrag" name="betrag" class="betragsfeld" type="text" inputmode="decimal" placeholder="0,00" readonly required></div>
         
         </fieldset>
 
@@ -71,8 +71,8 @@
 
             <h2>Budgetumbuchung</h2>
 
-            <div class="budgetBuchungszeile"><label for="quellBudget">Quell-Budget:</label><select id="quellBudget" name="budget_id" required></select><input id="quellBudgetBetrag" name="betrag" type="text" value="0" readonly required></div>
-            <div class="budgetBuchungszeile"><label for="zielBudget">Ziel-Budget:</label><select id="zielBudget" name="budget_id" required></select><input id="zielBudgetBetrag" name="betrag" type="text" value="0" readonly required></div>
+            <div class="budgetBuchungszeile"><label for="quellBudget">Quell-Budget:</label><select id="quellBudget" name="budget_id" required></select><input id="quellBudgetBetrag" name="betrag" class="betragsfeld" type="text" inputmode="decimal" placeholder="0,00" readonly required></div>
+            <div class="budgetBuchungszeile"><label for="zielBudget">Ziel-Budget:</label><select id="zielBudget" name="budget_id" required></select><input id="zielBudgetBetrag" name="betrag" class="betragsfeld" type="text" inputmode="decimal" placeholder="0,00" readonly required></div>
 
         </fieldset>
 
