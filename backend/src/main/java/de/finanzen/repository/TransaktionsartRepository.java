@@ -66,6 +66,7 @@ public class TransaktionsartRepository
         sql = sql +     "transaktionsart_id, ";
         sql = sql +     "name ";
         sql = sql + "FROM transaktionsart ";
+        sql = sql + "WHERE transaktionsart_id != 7 ";
         sql = sql + "ORDER BY transaktionsart_id ASC";
 
         List<Transaktionsart> transaktionsarten = new ArrayList<>();
